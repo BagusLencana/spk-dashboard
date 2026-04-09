@@ -1,0 +1,138 @@
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import { getDatabaseErrorMessage } from "@/lib/database-error";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { AddDepartmentDialog } from "@/components/database/add-department-dialog";
+import { DeleteDepartmentDialog } from "@/components/database/delete-department-dialog";
+
+export default async function DatabasePage() {
+  const { departments, errorMessage } = await prisma.department
+    .findMany({
+      orderBy: {
+        name: "asc",
+      },
+      include: {
+        _count: {
+          select: {
+            contracts: true,
+            spks: true,
+          },
+        },
+      },
+    })
+    .then((data) => ({
+      departments: data,
+      errorMessage: null,
+    }))
+    .catch((error) => ({
+      departments: [],
+      errorMessage: getDatabaseErrorMessage(error),
+    }));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Database</h1>
+          <p className="text-sm text-muted-foreground">
+            Manage departments, contracts, and SPK data.
+          </p>
+        </div>
+
+        <AddDepartmentDialog />
+      </div>
+
+      <Card className="border-border bg-card shadow-sm">
+        <CardHeader>
+          <CardTitle>Departments</CardTitle>
+        </CardHeader>
+
+        <CardContent>
+          <Table>
+            <TableHeader className="bg-muted/40">
+              <TableRow className="hover:bg-muted/40">
+                <TableHead>Department</TableHead>
+                <TableHead className="text-center">Contracts</TableHead>
+                <TableHead className="text-center">SPK</TableHead>
+                <TableHead className="text-right">Open</TableHead>
+                <TableHead className="text-right">Delete</TableHead>
+              </TableRow>
+            </TableHeader>
+
+            <TableBody>
+              {errorMessage ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={5}
+                    className="h-24 text-center text-muted-foreground"
+                  >
+                    {errorMessage}
+                  </TableCell>
+                </TableRow>
+              ) : departments.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={5}
+                    className="h-24 text-center text-muted-foreground"
+                  >
+                    No departments found.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                departments.map((department) => {
+                  const isUsed =
+                    department._count.contracts > 0 ||
+                    department._count.spks > 0;
+
+                  return (
+                    <TableRow
+                      key={department.id}
+                      className="transition-colors hover:bg-muted/30"
+                    >
+                      <TableCell className="font-medium">
+                        {department.name}
+                      </TableCell>
+
+                      <TableCell className="text-center">
+                        {department._count.contracts}
+                      </TableCell>
+
+                      <TableCell className="text-center">
+                        {department._count.spks}
+                      </TableCell>
+
+                      <TableCell className="text-right">
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/database/${department.slug}`}>
+                            Open
+                          </Link>
+                        </Button>
+                      </TableCell>
+
+                      <TableCell className="text-right">
+                        <DeleteDepartmentDialog
+                          id={department.id}
+                          name={department.name}
+                          disabled={isUsed}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

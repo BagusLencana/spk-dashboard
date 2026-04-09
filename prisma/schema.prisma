@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String       @id @default(cuid())
+  email             String       @unique
+  password          String
+  createdAt         DateTime     @default(now())
+  name              String?
+  updatedAt         DateTime     @updatedAt
+  role              UserRole     @default(USER)
+
+  createdContracts  Contract[]   @relation("ContractCreatedBy")
+  updatedContracts  Contract[]   @relation("ContractUpdatedBy")
+  createdSpks       SPK[]        @relation("SpkCreatedBy")
+  updatedSpks       SPK[]        @relation("SpkUpdatedBy")
+  createdSpkUpdates SPKUpdate[]  @relation("SpkUpdateCreatedBy")
+  updatedSpkUpdates SPKUpdate[]  @relation("SpkUpdateUpdatedBy")
+}
+
+model Department {
+  id         String     @id @default(cuid())
+  name       String
+  normalized String     @unique
+  slug       String     @unique
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  contracts  Contract[]
+  spks       SPK[]
+
+  @@index([name])
+}
+
+model Contract {
+  id            String     @id @default(cuid())
+  contractNo    String     @unique
+  title         String
+  vendorName    String?
+  startDate     DateTime?
+  endDate       DateTime?
+  contractValue Decimal?   @db.Decimal(18, 2)
+  description   String?
+  departmentId  String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  createdById   String?
+  createdByName String?
+  updatedById   String?
+  updatedByName String?
+
+  createdBy     User?      @relation("ContractCreatedBy", fields: [createdById], references: [id])
+  department    Department @relation(fields: [departmentId], references: [id])
+  updatedBy     User?      @relation("ContractUpdatedBy", fields: [updatedById], references: [id])
+  spks          SPK[]
+
+  @@index([departmentId])
+  @@index([title])
+  @@index([createdById])
+  @@index([updatedById])
+}
+
+model SPK {
+  id                String       @id @default(cuid())
+  noSpk             String       @unique
+  departmentId      String
+  contractId        String
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  area              String?
+  createdById       String?
+  createdByName     String?
+  judulSpk          String
+  mulai             DateTime
+  nilaiSpk          Decimal      @db.Decimal(18, 2)
+  progressSpk       Int          @default(0)
+  purchaseRequest   String?
+  realisasiAktual   Decimal      @default(0) @db.Decimal(18, 2)
+  releaseOrder      String?
+  selesaiActual     DateTime?
+  selesaiTarget     DateTime?
+  serviceAcceptance String?
+  statusSpk         SPKStatus    @default(IN_PROGRESS)
+  updatedById       String?
+  updatedByName     String?
+
+  contract          Contract     @relation(fields: [contractId], references: [id])
+  createdBy         User?        @relation("SpkCreatedBy", fields: [createdById], references: [id])
+  department        Department   @relation(fields: [departmentId], references: [id])
+  updatedBy         User?        @relation("SpkUpdatedBy", fields: [updatedById], references: [id])
+  updates           SPKUpdate[]
+
+  @@index([departmentId])
+  @@index([contractId])
+  @@index([judulSpk])
+  @@index([statusSpk])
+  @@index([createdById])
+  @@index([updatedById])
+}
+
+model SPKUpdate {
+  id            String             @id @default(cuid())
+  spkId         String
+  title         String
+  description   String?
+  category      SPKUpdateCategory  @default(GENERAL)
+  status        SPKUpdateStatus    @default(OPEN)
+  priority      SPKUpdatePriority  @default(MEDIUM)
+  dueDate       DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  createdById   String?
+  createdByName String?
+  updatedById   String?
+  updatedByName String?
+
+  spk           SPK                @relation(fields: [spkId], references: [id], onDelete: Cascade)
+  createdBy     User?              @relation("SpkUpdateCreatedBy", fields: [createdById], references: [id])
+  updatedBy     User?              @relation("SpkUpdateUpdatedBy", fields: [updatedById], references: [id])
+
+  @@index([spkId])
+  @@index([category])
+  @@index([status])
+  @@index([priority])
+  @@index([createdById])
+  @@index([updatedById])
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPERADMIN
+}
+
+enum SPKStatus {
+  IN_PROGRESS
+  COMPLETED
+  DELAYED
+  CANCELLED
+}
+
+enum SPKUpdateCategory {
+  GENERAL
+  PROCUREMENT
+  DOCUMENT
+  VENDOR
+  ENGINEERING
+  CONSTRUCTION
+  QAQC
+  HSSE
+  PAYMENT
+  OTHER
+}
+
+enum SPKUpdateStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum SPKUpdatePriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
