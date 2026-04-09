@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   Bell,
-  Building2,
   ChevronDown,
+  Database,
+  FileText,
   LayoutDashboard,
   LogIn,
   Menu,
   Search,
+  Users,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 
@@ -30,13 +32,6 @@ import {
 import { cn } from "@/lib/utils";
 import { logout } from "@/app/actions/logout";
 import { ThemeToggle } from "@/components/theme-toggle";
-
-const publicDepartments = [
-  { title: "All Departments", href: "/dashboard", icon: LayoutDashboard },
-  { title: "OSF", href: "/dashboard/osf", icon: Building2 },
-  { title: "Construction", href: "/dashboard/construction", icon: Building2 },
-  { title: "HSSE", href: "/dashboard/hsse", icon: Building2 },
-];
 
 type HeaderUser = {
   name: string | null;
@@ -59,6 +54,10 @@ export function DashboardHeader({
 
   const dashboardActive =
     pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+  const databaseActive =
+    pathname === "/database" || pathname.startsWith("/database/");
+  const usersActive = pathname === "/users" || pathname.startsWith("/users/");
+  const spkActive = pathname === "/spk" || pathname.startsWith("/spk/");
 
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -73,16 +72,31 @@ export function DashboardHeader({
                 </Button>
               </SheetTrigger>
 
-              <SheetContent side="left" className="w-80 p-0">
-                <SheetHeader className="border-b px-6 py-4 text-left">
+              <SheetContent side="left" className="w-[82vw] max-w-[320px] p-0">
+                <SheetHeader className="border-b px-4 py-4 text-left">
                   <SheetTitle asChild>
-                    <Link href="/dashboard" className="font-semibold">
-                      SPK Dashboard
+                    <Link
+                      href="/dashboard"
+                      className="flex items-center gap-3"
+                      onClick={() => setOpen(false)}
+                    >
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                        <FileText className="h-4 w-4" />
+                      </div>
+
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold leading-none">
+                          SPK Dashboard
+                        </p>
+                        <p className="mt-1 truncate text-xs text-muted-foreground">
+                          Monitoring System
+                        </p>
+                      </div>
                     </Link>
                   </SheetTitle>
                 </SheetHeader>
 
-                <div className="px-3 py-4">
+                <div className="flex-1 overflow-y-auto px-3 py-4">
                   <nav className="grid gap-1">
                     <Collapsible
                       open={dashboardOpen}
@@ -97,42 +111,80 @@ export function DashboardHeader({
                         )}
                       >
                         <div className="flex items-center gap-3">
-                          <LayoutDashboard className="h-4 w-4" />
+                          <LayoutDashboard className="h-4 w-4 shrink-0" />
                           <span>Dashboard</span>
                         </div>
 
                         <ChevronDown
                           className={cn(
-                            "h-4 w-4 transition-transform duration-200",
+                            "h-4 w-4 shrink-0 transition-transform duration-200",
                             dashboardOpen && "rotate-180",
                           )}
                         />
                       </CollapsibleTrigger>
 
-                      <CollapsibleContent className="mt-1 grid gap-1 pl-6">
-                        {publicDepartments.map((item) => {
-                          const Icon = item.icon;
-                          const isActive = pathname === item.href;
-
-                          return (
-                            <Link
-                              key={item.href}
-                              href={item.href}
-                              onClick={() => setOpen(false)}
-                              className={cn(
-                                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-muted",
-                                isActive
-                                  ? "bg-muted font-medium text-foreground"
-                                  : "text-muted-foreground",
-                              )}
-                            >
-                              <Icon className="h-3.5 w-3.5" />
-                              <span>{item.title}</span>
-                            </Link>
-                          );
-                        })}
+                      <CollapsibleContent className="mt-1 grid gap-1 pl-4">
+                        <Link
+                          href="/dashboard"
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-muted",
+                            pathname === "/dashboard"
+                              ? "bg-muted font-medium text-foreground"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <LayoutDashboard className="h-4 w-4 shrink-0" />
+                          <span>Dashboard Home</span>
+                        </Link>
                       </CollapsibleContent>
                     </Collapsible>
+
+                    {user && (
+                      <>
+                        <Link
+                          href="/database"
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all hover:bg-muted",
+                            databaseActive
+                              ? "bg-muted font-medium text-foreground"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <Database className="h-4 w-4 shrink-0" />
+                          <span>Database</span>
+                        </Link>
+
+                        <Link
+                          href="/spk"
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all hover:bg-muted",
+                            spkActive
+                              ? "bg-muted font-medium text-foreground"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <FileText className="h-4 w-4 shrink-0" />
+                          <span>SPK</span>
+                        </Link>
+
+                        <Link
+                          href="/users"
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all hover:bg-muted",
+                            usersActive
+                              ? "bg-muted font-medium text-foreground"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <Users className="h-4 w-4 shrink-0" />
+                          <span>Users</span>
+                        </Link>
+                      </>
+                    )}
 
                     {!user && (
                       <Link
@@ -145,7 +197,7 @@ export function DashboardHeader({
                             : "text-muted-foreground",
                         )}
                       >
-                        <LogIn className="h-4 w-4" />
+                        <LogIn className="h-4 w-4 shrink-0" />
                         <span>Login</span>
                       </Link>
                     )}
@@ -171,6 +223,7 @@ export function DashboardHeader({
             <Bell className="h-4 w-4" />
             <span className="sr-only">Notifications</span>
           </Button>
+
           <ThemeToggle />
 
           <Separator orientation="vertical" className="hidden h-6 md:block" />
