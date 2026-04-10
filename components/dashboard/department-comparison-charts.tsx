@@ -137,6 +137,60 @@ function NestedFinancialBar({
   );
 }
 
+type TooltipCoordinate = {
+  x: number;
+  y: number;
+};
+
+type TooltipViewBox = {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+};
+
+function getTooltipPosition({
+  coordinate,
+  viewBox,
+  tooltipWidth,
+  tooltipHeight,
+}: {
+  coordinate?: TooltipCoordinate;
+  viewBox?: TooltipViewBox;
+  tooltipWidth: number;
+  tooltipHeight: number;
+}) {
+  if (!coordinate) {
+    return { left: 8, top: 8 };
+  }
+
+  const chartX = viewBox?.x ?? 0;
+  const chartY = viewBox?.y ?? 0;
+  const chartWidth = viewBox?.width ?? 0;
+  const chartHeight = viewBox?.height ?? 0;
+
+  let left = coordinate.x + 12;
+  let top = coordinate.y + 12;
+
+  if (left + tooltipWidth > chartX + chartWidth) {
+    left = coordinate.x - tooltipWidth - 12;
+  }
+
+  if (top + tooltipHeight > chartY + chartHeight) {
+    top = coordinate.y - tooltipHeight - 12;
+  }
+
+  if (left < chartX + 8) {
+    left = chartX + 8;
+  }
+
+  if (top < chartY + 8) {
+    top = chartY + 8;
+  }
+
+  return { left, top };
+}
+
 type CustomOperationalTooltipProps = {
   active?: boolean;
   payload?: Array<{
@@ -145,6 +199,8 @@ type CustomOperationalTooltipProps = {
     color: string;
   }>;
   label?: string;
+  coordinate?: TooltipCoordinate;
+  viewBox?: TooltipViewBox;
   tooltipBg: string;
   tooltipBorder: string;
   tooltipText: string;
@@ -154,19 +210,34 @@ function CustomOperationalTooltip({
   active,
   payload,
   label,
+  coordinate,
+  viewBox,
   tooltipBg,
   tooltipBorder,
   tooltipText,
 }: CustomOperationalTooltipProps) {
   if (!active || !payload || payload.length === 0) return null;
 
+  const tooltipWidth = 150;
+  const tooltipHeight = 96;
+
+  const { left, top } = getTooltipPosition({
+    coordinate,
+    viewBox,
+    tooltipWidth,
+    tooltipHeight,
+  });
+
   return (
     <div
-      className="w-[150px] max-w-[calc(100vw-48px)] rounded-md border p-2.5 shadow-md sm:w-[180px]"
+      className="absolute w-[150px] rounded-md border p-2.5 shadow-md sm:w-[180px]"
       style={{
+        left,
+        top,
         backgroundColor: tooltipBg,
         borderColor: tooltipBorder,
         color: tooltipText,
+        pointerEvents: "none",
       }}
     >
       <div className="mb-2 text-xs font-semibold">{label}</div>
@@ -190,6 +261,8 @@ type CustomFinancialTooltipProps = {
   payload?: Array<{
     payload: DepartmentComparisonItem;
   }>;
+  coordinate?: TooltipCoordinate;
+  viewBox?: TooltipViewBox;
   tooltipBg: string;
   tooltipBorder: string;
   tooltipText: string;
@@ -198,6 +271,8 @@ type CustomFinancialTooltipProps = {
 function CustomFinancialTooltip({
   active,
   payload,
+  coordinate,
+  viewBox,
   tooltipBg,
   tooltipBorder,
   tooltipText,
@@ -206,13 +281,26 @@ function CustomFinancialTooltip({
 
   const item = payload[0].payload;
 
+  const tooltipWidth = 170;
+  const tooltipHeight = 132;
+
+  const { left, top } = getTooltipPosition({
+    coordinate,
+    viewBox,
+    tooltipWidth,
+    tooltipHeight,
+  });
+
   return (
     <div
-      className="w-[170px] max-w-[calc(100vw-48px)] rounded-md border p-2.5 shadow-md sm:w-[240px]"
+      className="absolute w-[170px] rounded-md border p-2.5 shadow-md sm:w-[240px]"
       style={{
+        left,
+        top,
         backgroundColor: tooltipBg,
         borderColor: tooltipBorder,
         color: tooltipText,
+        pointerEvents: "none",
       }}
     >
       <div className="mb-2 text-xs font-semibold">{item.name}</div>
@@ -320,7 +408,13 @@ export function DepartmentComparisonCharts({
         <CardContent className="space-y-3 overflow-visible">
           <OperationalLegend />
 
-          <div style={{ height: CHART_HEIGHT, overflow: "visible" }}>
+          <div
+            style={{
+              height: CHART_HEIGHT,
+              overflow: "visible",
+              position: "relative",
+            }}
+          >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
@@ -348,16 +442,18 @@ export function DepartmentComparisonCharts({
                   tick={{ fill: AXIS_COLOR, fontSize: 12 }}
                 />
                 <Tooltip
-                  content={
+                  content={(props) => (
                     <CustomOperationalTooltip
+                      {...props}
                       tooltipBg={TOOLTIP_BG}
                       tooltipBorder={TOOLTIP_BORDER}
                       tooltipText={TOOLTIP_TEXT}
                     />
-                  }
+                  )}
                   cursor={{ fill: GRID_COLOR, opacity: 0.2 }}
-                  allowEscapeViewBox={{ x: true, y: true }}
                   wrapperStyle={{ zIndex: 50 }}
+                  allowEscapeViewBox={{ x: true, y: true }}
+                  offset={0}
                 />
                 <Bar
                   dataKey="totalContracts"
@@ -386,7 +482,13 @@ export function DepartmentComparisonCharts({
         <CardContent className="space-y-3 overflow-visible">
           <FinancialLegend />
 
-          <div style={{ height: CHART_HEIGHT, overflow: "visible" }}>
+          <div
+            style={{
+              height: CHART_HEIGHT,
+              overflow: "visible",
+              position: "relative",
+            }}
+          >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
@@ -414,16 +516,18 @@ export function DepartmentComparisonCharts({
                   tick={{ fill: AXIS_COLOR, fontSize: 12 }}
                 />
                 <Tooltip
-                  content={
+                  content={(props) => (
                     <CustomFinancialTooltip
+                      {...props}
                       tooltipBg={TOOLTIP_BG}
                       tooltipBorder={TOOLTIP_BORDER}
                       tooltipText={TOOLTIP_TEXT}
                     />
-                  }
+                  )}
                   cursor={{ fill: GRID_COLOR, opacity: 0.2 }}
-                  allowEscapeViewBox={{ x: true, y: true }}
                   wrapperStyle={{ zIndex: 50 }}
+                  allowEscapeViewBox={{ x: true, y: true }}
+                  offset={0}
                 />
                 <Bar
                   dataKey="totalContractValue"
