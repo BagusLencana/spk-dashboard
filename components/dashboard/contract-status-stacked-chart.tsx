@@ -18,8 +18,7 @@ type ContractStatusStackedChartProps = {
 };
 
 const CHART_HEIGHT = 380;
-const CHART_MARGIN = { top: 8, right: 16, left: 16, bottom: 8 };
-const CHART_Y_AXIS_WIDTH = 190;
+const CHART_MARGIN = { top: 8, right: 8, left: 4, bottom: 8 };
 const CHART_CATEGORY_GAP = 18;
 
 const ON_TIME_COLOR = "#10b981";
@@ -30,16 +29,10 @@ function formatNumber(value: number) {
   return new Intl.NumberFormat("id-ID").format(value);
 }
 
-function truncateLabel(text: string, maxLength = 34) {
-  if (text.length <= maxLength) return text;
-  return `${text.slice(0, maxLength)}...`;
-}
-
 type CustomStatusTooltipProps = {
   active?: boolean;
   payload?: Array<{
     payload: ContractStatusChartItem & {
-      shortTitle?: string;
       contractNo?: string;
     };
   }>;
@@ -61,46 +54,45 @@ function CustomStatusTooltip({
 
   return (
     <div
-      className="w-[320px] max-w-[320px] rounded-md border p-3 shadow-md"
+      className="w-[138px] sm:w-[170px] rounded-md border p-2 shadow-md"
       style={{
         backgroundColor: tooltipBg,
         borderColor: tooltipBorder,
         color: tooltipText,
       }}
     >
-      <div className="mb-3 border-b pb-2">
-        <div className="text-sm font-semibold">
-          {item.contractNo || "Contract"}
-        </div>
-        <div className="mt-1 text-xs leading-relaxed text-muted-foreground break-words whitespace-normal">
-          {item.title}
-        </div>
+      <div className="mb-2 text-xs font-semibold">
+        {item.contractNo || "Contract"}
       </div>
 
-      <div className="space-y-1.5 text-sm">
-        <div className="flex justify-between gap-4">
+      <div className="hidden sm:block mb-2 text-[11px] leading-relaxed text-muted-foreground break-words">
+        {item.title}
+      </div>
+
+      <div className="space-y-1 text-xs">
+        <div className="flex justify-between gap-2">
           <span style={{ color: ON_TIME_COLOR }}>On-Time</span>
           <span style={{ color: ON_TIME_COLOR }}>
             {formatNumber(item.onTimeSpk)}
           </span>
         </div>
 
-        <div className="flex justify-between gap-4">
+        <div className="flex justify-between gap-2">
           <span style={{ color: DELAYED_COLOR }}>Delayed</span>
           <span style={{ color: DELAYED_COLOR }}>
             {formatNumber(item.delayedSpk)}
           </span>
         </div>
 
-        <div className="flex justify-between gap-4">
+        <div className="flex justify-between gap-2">
           <span style={{ color: COMPLETED_COLOR }}>Completed</span>
           <span style={{ color: COMPLETED_COLOR }}>
             {formatNumber(item.completedSpk)}
           </span>
         </div>
 
-        <div className="mt-2 flex justify-between gap-4 border-t pt-2">
-          <span>Total SPK</span>
+        <div className="mt-2 flex justify-between gap-2 border-t pt-2">
+          <span>Total</span>
           <span>{formatNumber(item.totalSpk)}</span>
         </div>
       </div>
@@ -116,7 +108,7 @@ function StatusLegend() {
   ];
 
   return (
-    <div className="flex h-[44px] flex-wrap items-center justify-center gap-x-8 gap-y-2 rounded-md border border-dashed px-4 py-2">
+    <div className="flex min-h-[44px] flex-wrap items-center justify-center gap-x-8 gap-y-2 rounded-md border border-dashed px-4 py-2">
       {items.map((item) => (
         <div key={item.label} className="flex items-center gap-2">
           <span
@@ -153,10 +145,10 @@ export function ContractStatusStackedChart({
         <CardTitle>Contract SPK Status Distribution</CardTitle>
       </CardHeader>
 
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-3 overflow-visible">
         <StatusLegend />
 
-        <div style={{ height: CHART_HEIGHT }}>
+        <div style={{ height: CHART_HEIGHT, overflow: "visible" }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={chartData}
@@ -179,7 +171,7 @@ export function ContractStatusStackedChart({
               <YAxis
                 type="category"
                 dataKey="label"
-                width={150}
+                width={92}
                 tickLine={false}
                 axisLine={false}
                 tick={{ fill: AXIS_COLOR, fontSize: 12 }}
