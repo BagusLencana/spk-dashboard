@@ -62,7 +62,7 @@ const DAY_MS = 1000 * 60 * 60 * 24;
 const ROW_HEIGHT = 40;
 const MIN_CHART_HEIGHT = 340;
 const MAX_SCROLL_HEIGHT = 440;
-const Y_AXIS_WIDTH = 150;
+const Y_AXIS_WIDTH = 110;
 
 function toDate(value: Date | string | null) {
   if (!value) return null;
@@ -141,48 +141,47 @@ function CustomTooltip({
 
   return (
     <div
-      className="w-[340px] max-w-[340px] rounded-md border p-3 shadow-md"
+      className="w-[150px] sm:w-[190px] rounded-md border p-2 shadow-md"
       style={{
         backgroundColor: tooltipBg,
         borderColor: tooltipBorder,
         color: tooltipText,
       }}
     >
-      <div className="mb-3 border-b pb-2">
-        <div className="text-sm font-semibold break-words">{item.noSpk}</div>
-        <div className="mt-1 text-xs leading-relaxed text-muted-foreground break-words whitespace-normal">
-          {item.title}
-        </div>
+      <div className="mb-2 text-xs font-semibold break-words">{item.noSpk}</div>
+
+      <div className="hidden sm:block mb-2 text-[11px] leading-relaxed text-muted-foreground break-words">
+        {item.title}
       </div>
 
-      <div className="space-y-1.5 text-sm">
-        <div className="grid grid-cols-[90px_1fr] gap-x-4">
+      <div className="space-y-1 text-xs">
+        <div className="flex justify-between gap-2">
           <span>Start</span>
           <span className="text-right">{formatDate(item.mulai)}</span>
         </div>
 
-        <div className="grid grid-cols-[90px_1fr] gap-x-4">
+        <div className="flex justify-between gap-2">
           <span>Target</span>
           <span className="text-right">{formatDate(item.selesaiTarget)}</span>
         </div>
 
-        <div className="grid grid-cols-[90px_1fr] gap-x-4">
+        <div className="flex justify-between gap-2">
           <span>Actual</span>
           <span className="text-right">{formatDate(item.selesaiActual)}</span>
         </div>
 
-        <div className="grid grid-cols-[90px_1fr] gap-x-4">
-          <span>Progress</span>
+        <div className="flex justify-between gap-2">
+          <span>Prog</span>
           <span className="text-right">{item.progressSpk ?? 0}%</span>
         </div>
 
-        <div className="grid grid-cols-[90px_1fr] gap-x-4">
+        <div className="flex justify-between gap-2">
           <span>Status</span>
           <span className="text-right">{item.status}</span>
         </div>
 
-        <div className="mt-2 grid grid-cols-[90px_1fr] gap-x-4 border-t pt-2">
-          <span>Timeline</span>
+        <div className="mt-2 flex justify-between gap-2 border-t pt-2">
+          <span>Range</span>
           <span className="text-right">
             {item.startOffset}d to {item.endOffset}d
           </span>
@@ -307,7 +306,7 @@ export function SpkTimelineChart({ data }: SpkTimelineChartProps) {
               data={prepared}
               layout="vertical"
               barCategoryGap={12}
-              margin={{ top: 8, right: 16, left: 12, bottom: 8 }}
+              margin={{ top: 8, right: 12, left: 8, bottom: 8 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
@@ -343,7 +342,7 @@ export function SpkTimelineChart({ data }: SpkTimelineChartProps) {
                 }
                 cursor={{ fill: GRID_COLOR, opacity: 0.12 }}
                 wrapperStyle={{ outline: "none", zIndex: 20 }}
-                offset={16}
+                offset={12}
               />
 
               <ReferenceLine

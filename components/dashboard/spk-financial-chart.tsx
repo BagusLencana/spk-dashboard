@@ -39,27 +39,31 @@ type CustomTooltipProps = {
 const ROW_HEIGHT = 40;
 const MIN_CHART_HEIGHT = 340;
 const MAX_SCROLL_HEIGHT = 440;
-const Y_AXIS_WIDTH = 150;
+const Y_AXIS_WIDTH = 110;
 const REALIZATION_COLOR = "#3b82f6";
 
 function formatCurrencyShort(value: number) {
   if (value >= 1_000_000_000) {
-    return `Rp ${(value / 1_000_000_000).toFixed(1)} M`;
+    return `Rp ${(value / 1_000_000_000).toFixed(1)} B`;
   }
 
   if (value >= 1_000_000) {
-    return `Rp ${(value / 1_000_000).toFixed(0)} jt`;
+    return `Rp ${(value / 1_000_000).toFixed(1)} M`;
   }
 
   return `Rp ${value.toLocaleString("id-ID")}`;
 }
 
-function formatCurrencyFull(value: number) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(value);
+function formatCurrencyTooltip(value: number) {
+  if (value >= 1_000_000_000) {
+    return `Rp ${(value / 1_000_000_000).toFixed(1)} B`;
+  }
+
+  if (value >= 1_000_000) {
+    return `Rp ${(value / 1_000_000).toFixed(1)} M`;
+  }
+
+  return `Rp ${value.toLocaleString("id-ID")}`;
 }
 
 function truncateLabel(value: string, max = 22) {
@@ -94,47 +98,44 @@ function CustomTooltip({
 
   return (
     <div
-      className="w-[320px] max-w-[320px] rounded-md border p-3 shadow-md"
+      className="w-[150px] sm:w-[180px] rounded-md border p-2 shadow-md"
       style={{
         backgroundColor: tooltipBg,
         borderColor: tooltipBorder,
         color: tooltipText,
       }}
     >
-      <div className="mb-3 border-b pb-2">
-        <div className="text-sm font-semibold break-words">{item.noSpk}</div>
-        <div className="mt-1 text-xs leading-relaxed text-muted-foreground break-words whitespace-normal">
-          {item.title}
-        </div>
+      <div className="mb-2 text-xs font-semibold break-words">{item.noSpk}</div>
+
+      <div className="hidden sm:block mb-2 text-[11px] leading-relaxed text-muted-foreground break-words">
+        {item.title}
       </div>
 
-      <div className="space-y-1.5 text-sm">
-        <div className="grid grid-cols-[1fr_auto] gap-x-4">
-          <span>SPK Value</span>
-          <span className="whitespace-nowrap text-right">
-            {formatCurrencyFull(item.nilaiSpk)}
+      <div className="space-y-1 text-xs">
+        <div className="flex justify-between gap-2">
+          <span>Value</span>
+          <span className="text-right">
+            {formatCurrencyTooltip(item.nilaiSpk)}
           </span>
         </div>
 
-        <div className="grid grid-cols-[1fr_auto] gap-x-4">
-          <span>Realization</span>
-          <span className="whitespace-nowrap text-right">
-            {formatCurrencyFull(item.realisasi)}
+        <div className="flex justify-between gap-2">
+          <span>Real</span>
+          <span className="text-right">
+            {formatCurrencyTooltip(item.realisasi)}
           </span>
         </div>
 
-        <div className="grid grid-cols-[1fr_auto] gap-x-4">
-          <span>Remaining</span>
-          <span className="whitespace-nowrap text-right">
-            {formatCurrencyFull(item.remaining)}
+        <div className="flex justify-between gap-2">
+          <span>Remain</span>
+          <span className="text-right">
+            {formatCurrencyTooltip(item.remaining)}
           </span>
         </div>
 
-        <div className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 border-t pt-2">
+        <div className="mt-2 flex justify-between gap-2 border-t pt-2">
           <span>Used</span>
-          <span className="whitespace-nowrap text-right">
-            {usedPercent.toFixed(1)}%
-          </span>
+          <span className="text-right">{usedPercent.toFixed(1)}%</span>
         </div>
       </div>
     </div>
@@ -182,7 +183,7 @@ export function SpkFinancialChart({ data }: SpkFinancialChartProps) {
               data={chartData}
               layout="vertical"
               barCategoryGap={12}
-              margin={{ top: 8, right: 16, left: 12, bottom: 8 }}
+              margin={{ top: 8, right: 12, left: 8, bottom: 8 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
@@ -213,7 +214,7 @@ export function SpkFinancialChart({ data }: SpkFinancialChartProps) {
                 }
                 cursor={{ fill: GRID_COLOR, opacity: 0.12 }}
                 wrapperStyle={{ outline: "none", zIndex: 20 }}
-                offset={16}
+                offset={12}
               />
 
               <Bar
