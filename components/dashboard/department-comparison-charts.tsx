@@ -37,12 +37,16 @@ function formatCurrency(value: number) {
   }).format(value);
 }
 
-function formatCurrencyFull(value: number) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(value);
+function formatCurrencyTooltip(value: number) {
+  if (value >= 1_000_000_000) {
+    return `Rp ${(value / 1_000_000_000).toFixed(1)} B`;
+  }
+
+  if (value >= 1_000_000) {
+    return `Rp ${(value / 1_000_000).toFixed(1)} M`;
+  }
+
+  return `Rp ${value.toLocaleString("id-ID")}`;
 }
 
 function formatNumber(value: number) {
@@ -158,7 +162,7 @@ function CustomOperationalTooltip({
 
   return (
     <div
-      className="min-w-[180px] rounded-md border p-3 shadow-md"
+      className="w-[150px] max-w-[calc(100vw-48px)] rounded-md border p-2.5 shadow-md sm:w-[180px]"
       style={{
         backgroundColor: tooltipBg,
         borderColor: tooltipBorder,
@@ -167,15 +171,13 @@ function CustomOperationalTooltip({
     >
       <div className="mb-2 text-xs font-semibold">{label}</div>
 
-      <div className="space-y-1.5 text-xs">
+      <div className="space-y-2 text-xs">
         {payload.map((entry) => (
-          <div
-            key={entry.name}
-            className="flex justify-between gap-4"
-            style={{ color: entry.color }}
-          >
-            <span>{entry.name}</span>
-            <span>{formatNumber(entry.value)}</span>
+          <div key={entry.name}>
+            <div style={{ color: entry.color }}>{entry.name}</div>
+            <div className="font-medium" style={{ color: entry.color }}>
+              {formatNumber(entry.value)}
+            </div>
           </div>
         ))}
       </div>
@@ -206,7 +208,7 @@ function CustomFinancialTooltip({
 
   return (
     <div
-      className="min-w-[260px] rounded-md border p-3 shadow-md"
+      className="w-[170px] max-w-[calc(100vw-48px)] rounded-md border p-2.5 shadow-md sm:w-[240px]"
       style={{
         backgroundColor: tooltipBg,
         borderColor: tooltipBorder,
@@ -215,26 +217,32 @@ function CustomFinancialTooltip({
     >
       <div className="mb-2 text-xs font-semibold">{item.name}</div>
 
-      <div className="space-y-1.5 text-xs">
-        <div className="flex justify-between gap-4">
-          <span style={{ color: CONTRACT_COLOR }}>Contract Value</span>
-          <span style={{ color: CONTRACT_COLOR }}>
-            {formatCurrencyFull(item.totalContractValue)}
-          </span>
+      <div className="space-y-2 text-xs">
+        <div>
+          <div style={{ color: CONTRACT_COLOR }}>Contract Value</div>
+          <div
+            className="break-words font-medium"
+            style={{ color: CONTRACT_COLOR }}
+          >
+            {formatCurrencyTooltip(item.totalContractValue)}
+          </div>
         </div>
 
-        <div className="flex justify-between gap-4">
-          <span style={{ color: SPK_COLOR }}>SPK Value</span>
-          <span style={{ color: SPK_COLOR }}>
-            {formatCurrencyFull(item.totalSpkValue)}
-          </span>
+        <div>
+          <div style={{ color: SPK_COLOR }}>SPK Value</div>
+          <div className="break-words font-medium" style={{ color: SPK_COLOR }}>
+            {formatCurrencyTooltip(item.totalSpkValue)}
+          </div>
         </div>
 
-        <div className="flex justify-between gap-4">
-          <span style={{ color: REALIZATION_COLOR }}>Realization</span>
-          <span style={{ color: REALIZATION_COLOR }}>
-            {formatCurrencyFull(item.totalRealization)}
-          </span>
+        <div>
+          <div style={{ color: REALIZATION_COLOR }}>Realization</div>
+          <div
+            className="break-words font-medium"
+            style={{ color: REALIZATION_COLOR }}
+          >
+            {formatCurrencyTooltip(item.totalRealization)}
+          </div>
         </div>
       </div>
     </div>
@@ -249,7 +257,7 @@ function OperationalLegend() {
 
   return (
     <div
-      className="flex h-[44px] flex-wrap items-center justify-center gap-x-8 gap-y-2 rounded-md border border-dashed px-4 py-2"
+      className="flex min-h-[44px] flex-wrap items-center justify-center gap-x-8 gap-y-2 rounded-md border border-dashed px-4 py-2"
       aria-label="Operational legend"
     >
       {items.map((item) => (
@@ -274,7 +282,7 @@ function FinancialLegend() {
 
   return (
     <div
-      className="flex h-[44px] flex-wrap items-center justify-center gap-x-8 gap-y-2 rounded-md border border-dashed px-4 py-2"
+      className="flex min-h-[44px] flex-wrap items-center justify-center gap-x-8 gap-y-2 rounded-md border border-dashed px-4 py-2"
       aria-label="Financial legend"
     >
       {items.map((item) => (
@@ -309,10 +317,10 @@ export function DepartmentComparisonCharts({
         <CardHeader>
           <CardTitle>Operational Distribution by Department</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-3 overflow-visible">
           <OperationalLegend />
 
-          <div style={{ height: CHART_HEIGHT }}>
+          <div style={{ height: CHART_HEIGHT, overflow: "visible" }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
@@ -348,6 +356,8 @@ export function DepartmentComparisonCharts({
                     />
                   }
                   cursor={{ fill: GRID_COLOR, opacity: 0.2 }}
+                  allowEscapeViewBox={{ x: true, y: true }}
+                  wrapperStyle={{ zIndex: 50 }}
                 />
                 <Bar
                   dataKey="totalContracts"
@@ -373,10 +383,10 @@ export function DepartmentComparisonCharts({
         <CardHeader>
           <CardTitle>Financial Distribution by Department</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-3 overflow-visible">
           <FinancialLegend />
 
-          <div style={{ height: CHART_HEIGHT }}>
+          <div style={{ height: CHART_HEIGHT, overflow: "visible" }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
@@ -412,6 +422,8 @@ export function DepartmentComparisonCharts({
                     />
                   }
                   cursor={{ fill: GRID_COLOR, opacity: 0.2 }}
+                  allowEscapeViewBox={{ x: true, y: true }}
+                  wrapperStyle={{ zIndex: 50 }}
                 />
                 <Bar
                   dataKey="totalContractValue"
