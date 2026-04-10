@@ -214,7 +214,7 @@ export function DashboardHeader({
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" className="rounded-full">
+          {/* <Button variant="outline" size="icon" className="rounded-full">
             <Search className="h-4 w-4" />
             <span className="sr-only">Search</span>
           </Button>
@@ -222,8 +222,7 @@ export function DashboardHeader({
           <Button variant="outline" size="icon" className="rounded-full">
             <Bell className="h-4 w-4" />
             <span className="sr-only">Notifications</span>
-          </Button>
-
+          </Button> */}
           <ThemeToggle />
 
           <Separator orientation="vertical" className="hidden h-6 md:block" />
