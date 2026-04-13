@@ -252,8 +252,8 @@ export default async function ContractDashboardDetailPage({
             </div>
 
             <p className="max-w-3xl text-sm text-muted-foreground">
-              Financial allocation, timeline exposure, and SPK monitoring under
-              this contract.
+              {contract.description ||
+                "No description available for this contract."}
             </p>
           </div>
 
