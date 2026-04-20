@@ -123,7 +123,9 @@ export function SpkFinancialPrintChart({ data }: SpkFinancialPrintChartProps) {
                 <LabelList
                   dataKey="realisasi"
                   position="insideLeft"
-                  formatter={(value: number) => formatCurrencyShort(value)}
+                  formatter={(value) =>
+                    typeof value === "number" ? formatCurrencyShort(value) : ""
+                  }
                   style={{ fill: "#ffffff", fontSize: 11, fontWeight: 600 }}
                 />
               </Bar>
@@ -145,7 +147,9 @@ export function SpkFinancialPrintChart({ data }: SpkFinancialPrintChartProps) {
                 <LabelList
                   dataKey="remaining"
                   position="right"
-                  formatter={(value: number) => formatCurrencyShort(value)}
+                  formatter={(value) =>
+                    typeof value === "number" ? formatCurrencyShort(value) : ""
+                  }
                   style={{ fill: "#111827", fontSize: 11, fontWeight: 500 }}
                 />
               </Bar>
