@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/table";
 import { SpkFinancialChart } from "@/components/dashboard/spk-financial-chart";
 import { SpkTimelineChart } from "@/components/dashboard/spk-timeline-chart";
+import { PrintReportButton } from "@/components/dashboard/print-report-button";
 
 type PageProps = {
   params: Promise<{
@@ -166,6 +167,9 @@ export default async function ContractDashboardDetailPage({
   );
 
   const remainingAllocation = contractValue - totalSpkValue;
+
+  const remainingAllocationToRealization = contractValue - totalRealization;
+
   const allocationPercent =
     contractValue > 0 ? (totalSpkValue / contractValue) * 100 : 0;
 
@@ -257,12 +261,9 @@ export default async function ContractDashboardDetailPage({
             </p>
           </div>
 
-          <Link
-            href={`/dashboard/${slug}`}
-            className="inline-flex h-10 items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted"
-          >
-            Back to Department
-          </Link>
+          {/* <div className="md:pt-1">
+            <PrintReportButton slug={slug} contractId={contract.id} />
+          </div> */}
         </div>
       </section>
 
@@ -340,7 +341,7 @@ export default async function ContractDashboardDetailPage({
           <CardContent className="space-y-3">
             <div className="flex items-center justify-between gap-4 border-b pb-3">
               <span className="text-sm text-muted-foreground">
-                Allocation Used
+                Allocation Used as SPK
               </span>
               <span className="text-right text-xl font-bold">
                 {formatPercent(allocationPercent)}
@@ -349,7 +350,7 @@ export default async function ContractDashboardDetailPage({
 
             <div className="flex items-center justify-between gap-4 border-b pb-3">
               <span className="text-sm text-muted-foreground">
-                Remaining Allocation
+                Remaining Contract to SPK
               </span>
               <span className="text-right font-semibold">
                 {formatCurrency(remainingAllocation)}
@@ -358,12 +359,10 @@ export default async function ContractDashboardDetailPage({
 
             <div className="flex items-center justify-between gap-4">
               <span className="text-sm text-muted-foreground">
-                Buffer to 90%
+                Remaining Contract to Realization
               </span>
               <span className="text-right font-medium">
-                {allocationPercent >= 90
-                  ? "0.0%"
-                  : formatPercent(90 - allocationPercent)}
+                {formatCurrency(remainingAllocationToRealization)}
               </span>
             </div>
           </CardContent>
