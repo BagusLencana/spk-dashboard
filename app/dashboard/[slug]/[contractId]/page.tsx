@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/table";
 import { SpkFinancialChart } from "@/components/dashboard/spk-financial-chart";
 import { SpkTimelineChart } from "@/components/dashboard/spk-timeline-chart";
-import { PrintReportButton } from "@/components/dashboard/print-report-button";
+// import { PrintReportButton } from "@/components/dashboard/print-report-button";
 
 type PageProps = {
   params: Promise<{
