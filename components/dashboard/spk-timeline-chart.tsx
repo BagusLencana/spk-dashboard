@@ -62,7 +62,7 @@ const DAY_MS = 1000 * 60 * 60 * 24;
 const ROW_HEIGHT = 40;
 const MIN_CHART_HEIGHT = 340;
 const MAX_SCROLL_HEIGHT = 440;
-const Y_AXIS_WIDTH = 110;
+const Y_AXIS_WIDTH = 130;
 
 function toDate(value: Date | string | null) {
   if (!value) return null;

@@ -39,7 +39,7 @@ type CustomTooltipProps = {
 const ROW_HEIGHT = 40;
 const MIN_CHART_HEIGHT = 340;
 const MAX_SCROLL_HEIGHT = 440;
-const Y_AXIS_WIDTH = 110;
+const Y_AXIS_WIDTH = 130;
 const REALIZATION_COLOR = "#3b82f6";
 
 function formatCurrencyShort(value: number) {
