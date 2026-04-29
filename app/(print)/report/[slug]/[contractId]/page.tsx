@@ -11,7 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { AutoPrint } from "@/components/print/auto-print";
 
 type PageProps = {
   params: Promise<{
@@ -193,8 +192,6 @@ export default async function ContractReportPage({ params }: PageProps) {
 
   return (
     <div className="space-y-8">
-      <AutoPrint />
-
       <section className="border-b pb-4">
         <div className="space-y-2">
           <h1 className="text-3xl font-bold tracking-tight">
