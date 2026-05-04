@@ -289,7 +289,7 @@ export default async function ContractDetailPage({ params }: PageProps) {
                   <TableHead>Judul SPK</TableHead>
                   <TableHead>Area</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Progress</TableHead>
+
                   <TableHead>Nilai SPK</TableHead>
                   <TableHead>Realisasi</TableHead>
                   <TableHead>Mulai</TableHead>
@@ -306,7 +306,7 @@ export default async function ContractDetailPage({ params }: PageProps) {
                     <TableCell>{spk.judulSpk}</TableCell>
                     <TableCell>{spk.area || "-"}</TableCell>
                     <TableCell>{spk.statusSpk}</TableCell>
-                    <TableCell>{spk.progressSpk}%</TableCell>
+
                     <TableCell>{formatCurrency(spk.nilaiSpk)}</TableCell>
                     <TableCell>{formatCurrency(spk.realisasiAktual)}</TableCell>
                     <TableCell>{formatDate(spk.mulai)}</TableCell>
@@ -329,7 +329,6 @@ export default async function ContractDetailPage({ params }: PageProps) {
                             serviceAcceptance: spk.serviceAcceptance,
                             area: spk.area,
                             statusSpk: spk.statusSpk,
-                            progressSpk: spk.progressSpk,
                           }}
                           departmentSlug={department.slug}
                           contractId={contract.id}

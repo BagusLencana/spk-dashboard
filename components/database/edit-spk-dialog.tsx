@@ -33,7 +33,6 @@ type EditSpkDialogProps = {
     serviceAcceptance: string | null;
     area: string | null;
     statusSpk: SPKStatus;
-    progressSpk: number;
   };
   departmentSlug: string;
   contractId: string;
@@ -66,7 +65,7 @@ export function EditSpkDialog({
   const [realisasiAktual, setRealisasiAktual] = useState(
     String(spk.realisasiAktual),
   );
-  const [progressSpk, setProgressSpk] = useState(String(spk.progressSpk));
+
   const [statusSpk, setStatusSpk] = useState<string>(spk.statusSpk);
   const [area, setArea] = useState(spk.area ?? "");
   const [purchaseRequest, setPurchaseRequest] = useState(
@@ -85,7 +84,7 @@ export function EditSpkDialog({
     setSelesaiActual(toDateInputValue(spk.selesaiActual));
     setNilaiSpk(String(spk.nilaiSpk));
     setRealisasiAktual(String(spk.realisasiAktual));
-    setProgressSpk(String(spk.progressSpk));
+
     setStatusSpk(spk.statusSpk);
     setArea(spk.area ?? "");
     setPurchaseRequest(spk.purchaseRequest ?? "");
@@ -107,7 +106,7 @@ export function EditSpkDialog({
     formData.set("selesaiActual", selesaiActual);
     formData.set("nilaiSpk", nilaiSpk);
     formData.set("realisasiAktual", realisasiAktual);
-    formData.set("progressSpk", progressSpk);
+
     formData.set("statusSpk", statusSpk);
     formData.set("area", area);
     formData.set("purchaseRequest", purchaseRequest);
@@ -223,18 +222,6 @@ export function EditSpkDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="edit-progressSpk">Progress SPK (%)</Label>
-            <Input
-              id="edit-progressSpk"
-              type="number"
-              min="0"
-              max="100"
-              value={progressSpk}
-              onChange={(e) => setProgressSpk(e.target.value)}
-            />
-          </div>
-
-          <div className="space-y-2">
             <Label htmlFor="edit-statusSpk">Status SPK</Label>
             <select
               id="edit-statusSpk"
@@ -276,7 +263,7 @@ export function EditSpkDialog({
             />
           </div>
 
-          <div className="space-y-2 sm:col-span-2">
+          <div className="space-y-2 ">
             <Label htmlFor="edit-serviceAcceptance">Service Acceptance</Label>
             <Input
               id="edit-serviceAcceptance"
