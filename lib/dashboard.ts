@@ -74,6 +74,15 @@ export type ContractFinancialChartItem = {
   totalRealization: number;
 };
 
+export type ContractTimelineChartItem = {
+  contractId: string;
+  contractNo: string;
+  title: string;
+  startDate: Date | null;
+  endDate: Date | null;
+  completionDate: Date | null;
+};
+
 export type ContractSummaryTableItem = {
   contractId: string;
   contractNo: string;
@@ -102,7 +111,7 @@ export type SpkAttentionTableItem = {
   totalRealization: number;
   targetDate: Date | null;
   remainingValue: number;
-  issue: "Delayed" | "Behind Schedule" | "Low Realization";
+  issue: "Delayed" | "Low Realization" | "Over Budget" | "Near Budget Limit";
 };
 
 function toNumber(value: unknown): number {
@@ -125,9 +134,28 @@ function isCancelledSpk(statusSpk: string | null) {
   return rawStatus === "CANCELLED" || rawStatus === "CANCELED";
 }
 
+function getProgressTimeline(spk: {
+  mulai: Date | null;
+  selesaiTarget: Date | null;
+}) {
+  if (!spk.mulai || !spk.selesaiTarget) return 0;
+
+  const start = new Date(spk.mulai).getTime();
+  const target = new Date(spk.selesaiTarget).getTime();
+  const now = Date.now();
+
+  const totalDuration = target - start;
+  const elapsedDuration = now - start;
+
+  if (totalDuration <= 0) return 0;
+
+  const progressTimeline = (elapsedDuration / totalDuration) * 100;
+
+  return Math.max(0, Math.min(100, progressTimeline));
+}
+
 export function getSpkMonitoringStatus(spk: {
   statusSpk: string | null;
-  progressSpk: number | null;
   selesaiTarget: Date | null;
   selesaiActual: Date | null;
 }) {
@@ -138,10 +166,7 @@ export function getSpkMonitoringStatus(spk: {
     return "CANCELLED" as const;
   }
 
-  const isCompleted =
-    rawStatus === "COMPLETED" ||
-    (spk.progressSpk ?? 0) >= 100 ||
-    spk.selesaiActual !== null;
+  const isCompleted = rawStatus === "COMPLETED" || spk.selesaiActual !== null;
 
   if (isCompleted) return "COMPLETED" as const;
 
@@ -151,46 +176,6 @@ export function getSpkMonitoringStatus(spk: {
   if (isDelayed) return "DELAYED" as const;
 
   return "ON_TIME" as const;
-}
-
-function getDayDiff(start: Date, end: Date) {
-  const msPerDay = 1000 * 60 * 60 * 24;
-  return Math.ceil((end.getTime() - start.getTime()) / msPerDay);
-}
-
-function getExpectedProgress(spk: {
-  mulai: Date | null;
-  selesaiTarget: Date | null;
-}) {
-  if (!spk.mulai || !spk.selesaiTarget) return null;
-
-  const start = new Date(spk.mulai);
-  const target = new Date(spk.selesaiTarget);
-  const today = new Date();
-
-  const totalDays = getDayDiff(start, target);
-
-  if (totalDays <= 0) return null;
-
-  const elapsedDays = getDayDiff(start, today);
-
-  const expectedProgress = (elapsedDays / totalDays) * 100;
-
-  return Math.max(0, Math.min(100, expectedProgress));
-}
-
-function isBehindSchedule(spk: {
-  mulai: Date | null;
-  selesaiTarget: Date | null;
-  progressSpk: number | null;
-}) {
-  const expectedProgress = getExpectedProgress(spk);
-  if (expectedProgress === null) return false;
-
-  const actualProgress = spk.progressSpk ?? 0;
-
-  // tolerance so small lag is not treated as an issue
-  return actualProgress < expectedProgress - 20;
 }
 
 export async function getDashboardOverview(): Promise<DashboardOverview> {
@@ -224,9 +209,7 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
       totalContractValue += toNumber(contract.contractValue);
 
       for (const spk of contract.spks) {
-        if (isCancelledSpk(spk.statusSpk)) {
-          continue;
-        }
+        if (isCancelledSpk(spk.statusSpk)) continue;
 
         totalSpk += 1;
         totalSpkValue += toNumber(spk.nilaiSpk);
@@ -244,8 +227,6 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
   const spkToContractPercent =
     totalContractValue > 0 ? (totalSpkValue / totalContractValue) * 100 : 0;
 
-  const remainingContractAllocation = totalContractValue - totalSpkValue;
-
   return {
     totalDepartments: departments.length,
     totalContracts,
@@ -256,7 +237,7 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
     contractRealizationPercent,
     spkRealizationPercent,
     spkToContractPercent,
-    remainingContractAllocation,
+    remainingContractAllocation: totalContractValue - totalSpkValue,
   };
 }
 
@@ -264,9 +245,7 @@ export async function getDepartmentDashboardSummaries(): Promise<
   DepartmentDashboardSummary[]
 > {
   const departments = await prisma.department.findMany({
-    orderBy: {
-      name: "asc",
-    },
+    orderBy: { name: "asc" },
     include: {
       contracts: {
         include: {
@@ -274,7 +253,6 @@ export async function getDepartmentDashboardSummaries(): Promise<
             select: {
               id: true,
               statusSpk: true,
-              progressSpk: true,
               selesaiTarget: true,
               selesaiActual: true,
               nilaiSpk: true,
@@ -299,9 +277,7 @@ export async function getDepartmentDashboardSummaries(): Promise<
       totalContractValue += toNumber(contract.contractValue);
 
       for (const spk of contract.spks) {
-        if (isCancelledSpk(spk.statusSpk)) {
-          continue;
-        }
+        if (isCancelledSpk(spk.statusSpk)) continue;
 
         totalSpk += 1;
         totalSpkValue += toNumber(spk.nilaiSpk);
@@ -335,9 +311,7 @@ export async function getDepartmentComparisonData(): Promise<
   DepartmentComparisonItem[]
 > {
   const departments = await prisma.department.findMany({
-    orderBy: {
-      name: "asc",
-    },
+    orderBy: { name: "asc" },
     include: {
       contracts: {
         include: {
@@ -364,9 +338,7 @@ export async function getDepartmentComparisonData(): Promise<
       totalContractValue += toNumber(contract.contractValue);
 
       for (const spk of contract.spks) {
-        if (isCancelledSpk(spk.statusSpk)) {
-          continue;
-        }
+        if (isCancelledSpk(spk.statusSpk)) continue;
 
         totalSpk += 1;
         totalSpkValue += toNumber(spk.nilaiSpk);
@@ -397,7 +369,6 @@ export async function getDepartmentDetailSummary(
             select: {
               id: true,
               statusSpk: true,
-              progressSpk: true,
               selesaiTarget: true,
               selesaiActual: true,
               nilaiSpk: true,
@@ -409,9 +380,7 @@ export async function getDepartmentDetailSummary(
     },
   });
 
-  if (!department) {
-    notFound();
-  }
+  if (!department) notFound();
 
   let totalSpk = 0;
   let onTimeSpk = 0;
@@ -425,9 +394,7 @@ export async function getDepartmentDetailSummary(
     totalContractValue += toNumber(contract.contractValue);
 
     for (const spk of contract.spks) {
-      if (isCancelledSpk(spk.statusSpk)) {
-        continue;
-      }
+      if (isCancelledSpk(spk.statusSpk)) continue;
 
       totalSpk += 1;
       totalSpkValue += toNumber(spk.nilaiSpk);
@@ -450,8 +417,6 @@ export async function getDepartmentDetailSummary(
   const spkToContractPercent =
     totalContractValue > 0 ? (totalSpkValue / totalContractValue) * 100 : 0;
 
-  const remainingContractAllocation = totalContractValue - totalSpkValue;
-
   return {
     id: department.id,
     name: department.name,
@@ -467,7 +432,7 @@ export async function getDepartmentDetailSummary(
     contractRealizationPercent,
     spkRealizationPercent,
     spkToContractPercent,
-    remainingContractAllocation,
+    remainingContractAllocation: totalContractValue - totalSpkValue,
   };
 }
 
@@ -478,15 +443,12 @@ export async function getDepartmentContractStatusChartData(
     where: { slug },
     include: {
       contracts: {
-        orderBy: {
-          createdAt: "desc",
-        },
+        orderBy: { createdAt: "desc" },
         include: {
           spks: {
             select: {
               id: true,
               statusSpk: true,
-              progressSpk: true,
               selesaiTarget: true,
               selesaiActual: true,
             },
@@ -496,9 +458,7 @@ export async function getDepartmentContractStatusChartData(
     },
   });
 
-  if (!department) {
-    notFound();
-  }
+  if (!department) notFound();
 
   return department.contracts
     .map((contract) => {
@@ -508,9 +468,7 @@ export async function getDepartmentContractStatusChartData(
       let totalSpk = 0;
 
       for (const spk of contract.spks) {
-        if (isCancelledSpk(spk.statusSpk)) {
-          continue;
-        }
+        if (isCancelledSpk(spk.statusSpk)) continue;
 
         totalSpk += 1;
 
@@ -531,7 +489,7 @@ export async function getDepartmentContractStatusChartData(
         totalSpk,
       };
     })
-    .sort((a, b) => b.totalSpk - a.totalSpk);
+    .sort((a, b) => a.contractNo.localeCompare(b.contractNo));
 }
 
 export async function getDepartmentContractFinancialChartData(
@@ -541,9 +499,7 @@ export async function getDepartmentContractFinancialChartData(
     where: { slug },
     include: {
       contracts: {
-        orderBy: {
-          createdAt: "desc",
-        },
+        orderBy: { createdAt: "desc" },
         include: {
           spks: {
             select: {
@@ -558,9 +514,7 @@ export async function getDepartmentContractFinancialChartData(
     },
   });
 
-  if (!department) {
-    notFound();
-  }
+  if (!department) notFound();
 
   return department.contracts
     .map((contract) => {
@@ -568,9 +522,7 @@ export async function getDepartmentContractFinancialChartData(
       let totalRealization = 0;
 
       for (const spk of contract.spks) {
-        if (isCancelledSpk(spk.statusSpk)) {
-          continue;
-        }
+        if (isCancelledSpk(spk.statusSpk)) continue;
 
         spkValue += toNumber(spk.nilaiSpk);
         totalRealization += toNumber(spk.realisasiAktual);
@@ -585,7 +537,41 @@ export async function getDepartmentContractFinancialChartData(
         totalRealization,
       };
     })
-    .sort((a, b) => b.contractValue - a.contractValue);
+    .sort((a, b) => a.contractNo.localeCompare(b.contractNo));
+}
+
+export async function getDepartmentContractTimelineChartData(
+  slug: string,
+): Promise<ContractTimelineChartItem[]> {
+  const department = await prisma.department.findUnique({
+    where: { slug },
+    include: {
+      contracts: {
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          contractNo: true,
+          title: true,
+          startDate: true,
+          endDate: true,
+          completionDate: true,
+        },
+      },
+    },
+  });
+
+  if (!department) notFound();
+
+  return department.contracts
+    .sort((a, b) => a.contractNo.localeCompare(b.contractNo))
+    .map((contract) => ({
+      contractId: contract.id,
+      contractNo: contract.contractNo,
+      title: contract.title,
+      startDate: contract.startDate,
+      endDate: contract.endDate,
+      completionDate: contract.completionDate,
+    }));
 }
 
 export async function getDepartmentContractSummaryTableData(
@@ -595,9 +581,7 @@ export async function getDepartmentContractSummaryTableData(
     where: { slug },
     include: {
       contracts: {
-        orderBy: {
-          createdAt: "desc",
-        },
+        orderBy: { createdAt: "desc" },
         include: {
           spks: {
             select: {
@@ -612,9 +596,7 @@ export async function getDepartmentContractSummaryTableData(
     },
   });
 
-  if (!department) {
-    notFound();
-  }
+  if (!department) notFound();
 
   return department.contracts
     .map((contract) => {
@@ -623,9 +605,7 @@ export async function getDepartmentContractSummaryTableData(
       let spkCount = 0;
 
       for (const spk of contract.spks) {
-        if (isCancelledSpk(spk.statusSpk)) {
-          continue;
-        }
+        if (isCancelledSpk(spk.statusSpk)) continue;
 
         spkCount += 1;
         totalSpkValue += toNumber(spk.nilaiSpk);
@@ -640,15 +620,10 @@ export async function getDepartmentContractSummaryTableData(
       const realizationPercent =
         contractValue > 0 ? (totalRealization / contractValue) * 100 : 0;
 
-      const remainingAllocation = contractValue - totalSpkValue;
-
       let status: ContractSummaryTableItem["status"] = "On Track";
 
-      if (allocationPercent > 100) {
-        status = "Over Allocated";
-      } else if (allocationPercent >= 90) {
-        status = "Nearly Full";
-      }
+      if (allocationPercent > 100) status = "Over Allocated";
+      else if (allocationPercent >= 90) status = "Nearly Full";
 
       return {
         contractId: contract.id,
@@ -660,7 +635,7 @@ export async function getDepartmentContractSummaryTableData(
         spkCount,
         allocationPercent,
         realizationPercent,
-        remainingAllocation,
+        remainingAllocation: contractValue - totalSpkValue,
         status,
       };
     })
@@ -681,7 +656,6 @@ export async function getDepartmentSpkAttentionTableData(
               noSpk: true,
               judulSpk: true,
               statusSpk: true,
-              progressSpk: true,
               mulai: true,
               selesaiTarget: true,
               selesaiActual: true,
@@ -694,9 +668,7 @@ export async function getDepartmentSpkAttentionTableData(
     },
   });
 
-  if (!department) {
-    notFound();
-  }
+  if (!department) notFound();
 
   const items: SpkAttentionTableItem[] = [];
 
@@ -704,11 +676,13 @@ export async function getDepartmentSpkAttentionTableData(
     for (const spk of contract.spks) {
       const status = getSpkMonitoringStatus(spk);
 
-      if (status === "CANCELLED") {
-        continue;
-      }
+      if (status === "CANCELLED" || status === "COMPLETED") continue;
 
-      const progressSpk = spk.progressSpk ?? 0;
+      const progressTimeline = getProgressTimeline({
+        mulai: spk.mulai,
+        selesaiTarget: spk.selesaiTarget,
+      });
+
       const nilaiSpk = toNumber(spk.nilaiSpk);
       const totalRealization = toNumber(spk.realisasiAktual);
       const remainingValue = nilaiSpk - totalRealization;
@@ -717,13 +691,11 @@ export async function getDepartmentSpkAttentionTableData(
 
       if (status === "DELAYED") {
         issue = "Delayed";
-      } else if (status !== "COMPLETED" && isBehindSchedule(spk)) {
-        issue = "Behind Schedule";
-      } else if (
-        status !== "COMPLETED" &&
-        progressSpk >= 50 &&
-        totalRealization < nilaiSpk * 0.3
-      ) {
+      } else if (totalRealization > nilaiSpk) {
+        issue = "Over Budget";
+      } else if (totalRealization >= nilaiSpk * 0.9) {
+        issue = "Near Budget Limit";
+      } else if (totalRealization === 0) {
         issue = "Low Realization";
       }
 
@@ -738,7 +710,7 @@ export async function getDepartmentSpkAttentionTableData(
         contractNo: contract.contractNo,
         contractTitle: contract.title,
         status,
-        progressSpk,
+        progressSpk: progressTimeline,
         nilaiSpk,
         totalRealization,
         targetDate: spk.selesaiTarget,
@@ -749,14 +721,15 @@ export async function getDepartmentSpkAttentionTableData(
   }
 
   const issuePriority: Record<SpkAttentionTableItem["issue"], number> = {
-    Delayed: 3,
-    "Behind Schedule": 2,
+    Delayed: 4,
+    "Over Budget": 3,
+    "Near Budget Limit": 2,
     "Low Realization": 1,
   };
 
   return items.sort((a, b) => {
     const diff = issuePriority[b.issue] - issuePriority[a.issue];
     if (diff !== 0) return diff;
-    return a.progressSpk - b.progressSpk;
+    return b.progressSpk - a.progressSpk;
   });
 }

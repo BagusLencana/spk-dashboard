@@ -23,6 +23,26 @@ type PageProps = {
   }>;
 };
 
+function formatDate(date: Date | null) {
+  if (!date) return "-";
+
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
+function formatCurrency(value: unknown) {
+  if (!value) return "-";
+
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(Number(value));
+}
+
 export default async function DepartmentContractsPage({ params }: PageProps) {
   const { slug } = await params;
 
@@ -81,7 +101,9 @@ export default async function DepartmentContractsPage({ params }: PageProps) {
           <p className="text-sm text-muted-foreground">
             {errorMessage
               ? "Contract data could not be loaded."
-              : `Total Contracts: ${department?._count.contracts ?? 0} | Total SPKs: ${department?._count.spks ?? 0}`}
+              : `Total Contracts: ${
+                  department?._count.contracts ?? 0
+                } | Total SPKs: ${department?._count.spks ?? 0}`}
           </p>
         </div>
 
@@ -108,98 +130,106 @@ export default async function DepartmentContractsPage({ params }: PageProps) {
               No contracts found for this department.
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-5">No</TableHead>
-                  <TableHead>Contract No</TableHead>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Vendor</TableHead>
-                  <TableHead>Start Date</TableHead>
-                  <TableHead>End Date</TableHead>
-                  <TableHead className="text-right">Contract Value</TableHead>
-                  <TableHead className="text-center">SPKs</TableHead>
-                  <TableHead className="text-center">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-
-              <TableBody>
-                {department?.contracts.map((contract, index) => (
-                  <TableRow key={contract.id}>
-                    <TableCell>{index + 1}</TableCell>
-
-                    <TableCell className="font-medium">
-                      {contract.contractNo}
-                    </TableCell>
-
-                    <TableCell>{contract.title}</TableCell>
-
-                    <TableCell>{contract.vendorName ?? "-"}</TableCell>
-
-                    <TableCell>
-                      {contract.startDate
-                        ? new Intl.DateTimeFormat("id-ID").format(
-                            contract.startDate,
-                          )
-                        : "-"}
-                    </TableCell>
-
-                    <TableCell>
-                      {contract.endDate
-                        ? new Intl.DateTimeFormat("id-ID").format(
-                            contract.endDate,
-                          )
-                        : "-"}
-                    </TableCell>
-
-                    <TableCell className="text-right">
-                      {contract.contractValue
-                        ? new Intl.NumberFormat("id-ID", {
-                            style: "currency",
-                            currency: "IDR",
-                            maximumFractionDigits: 0,
-                          }).format(Number(contract.contractValue))
-                        : "-"}
-                    </TableCell>
-
-                    <TableCell className="text-center">
-                      {contract._count.spks}
-                    </TableCell>
-
-                    <TableCell>
-                      <div className="flex justify-end gap-2">
-                        <Button variant="outline" size="sm" asChild>
-                          <Link href={`/database/${slug}/${contract.id}`}>
-                            View SPKs
-                          </Link>
-                        </Button>
-
-                        <EditContractDialog
-                          contract={{
-                            id: contract.id,
-                            contractNo: contract.contractNo,
-                            title: contract.title,
-                            vendorName: contract.vendorName ?? "",
-                            description: contract.description ?? "",
-                            startDate: contract.startDate,
-                            endDate: contract.endDate,
-                            contractValue:
-                              contract.contractValue?.toString() ?? "",
-                          }}
-                          departmentSlug={slug}
-                        />
-
-                        <DeleteContractDialog
-                          contractId={contract.id}
-                          contractTitle={contract.title}
-                          departmentSlug={slug}
-                        />
-                      </div>
-                    </TableCell>
+            <div className="w-full overflow-x-auto rounded-md border">
+              <Table className="min-w-[1250px]">
+                <TableHeader className="bg-muted/40">
+                  <TableRow>
+                    <TableHead className="w-[60px]">No</TableHead>
+                    <TableHead className="min-w-[150px]">Contract No</TableHead>
+                    <TableHead className="min-w-[280px]">Title</TableHead>
+                    <TableHead className="min-w-[260px]">Vendor</TableHead>
+                    <TableHead className="whitespace-nowrap">
+                      Start Date
+                    </TableHead>
+                    <TableHead className="whitespace-nowrap">
+                      End Date
+                    </TableHead>
+                    <TableHead className="whitespace-nowrap">
+                      Completion Date
+                    </TableHead>
+                    <TableHead className="whitespace-nowrap text-right">
+                      Contract Value
+                    </TableHead>
+                    <TableHead className="text-center">SPKs</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+
+                <TableBody>
+                  {department?.contracts.map((contract, index) => (
+                    <TableRow key={contract.id}>
+                      <TableCell>{index + 1}</TableCell>
+
+                      <TableCell className="whitespace-nowrap font-medium">
+                        {contract.contractNo}
+                      </TableCell>
+
+                      <TableCell>
+                        <div className="line-clamp-2">{contract.title}</div>
+                      </TableCell>
+
+                      <TableCell>
+                        <div className="line-clamp-2">
+                          {contract.vendorName ?? "-"}
+                        </div>
+                      </TableCell>
+
+                      <TableCell className="whitespace-nowrap">
+                        {formatDate(contract.startDate)}
+                      </TableCell>
+
+                      <TableCell className="whitespace-nowrap">
+                        {formatDate(contract.endDate)}
+                      </TableCell>
+
+                      <TableCell className="whitespace-nowrap">
+                        {formatDate(contract.completionDate)}
+                      </TableCell>
+
+                      <TableCell className="whitespace-nowrap text-right">
+                        {formatCurrency(contract.contractValue)}
+                      </TableCell>
+
+                      <TableCell className="text-center">
+                        {contract._count.spks}
+                      </TableCell>
+
+                      <TableCell>
+                        <div className="flex justify-end gap-2">
+                          <Button variant="outline" size="sm" asChild>
+                            <Link href={`/database/${slug}/${contract.id}`}>
+                              View SPKs
+                            </Link>
+                          </Button>
+
+                          <EditContractDialog
+                            contract={{
+                              id: contract.id,
+                              contractNo: contract.contractNo,
+                              title: contract.title,
+                              vendorName: contract.vendorName,
+                              description: contract.description,
+                              startDate: contract.startDate,
+                              endDate: contract.endDate,
+                              completionDate: contract.completionDate,
+                              contractValue:
+                                contract.contractValue?.toString() ?? "",
+                            }}
+                            departmentSlug={slug}
+                          />
+
+                          <DeleteContractDialog
+                            contractId={contract.id}
+                            contractTitle={contract.title}
+                            departmentSlug={slug}
+                          />
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </CardContent>
       </Card>

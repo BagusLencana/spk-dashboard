@@ -22,12 +22,7 @@ type PageProps = {
   }>;
 };
 
-type SpkIssue =
-  | "Delayed"
-  | "Behind Schedule"
-  | "Low Realization"
-  | "Over Budget"
-  | "Near Budget Limit";
+type SpkIssue = "Delayed" | "Over Budget" | "Near Budget Limit";
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("id-ID", {
@@ -98,10 +93,6 @@ function getIssueBadgeClass(issue: SpkIssue) {
   switch (issue) {
     case "Delayed":
       return "border-red-200 bg-red-100 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400";
-    case "Behind Schedule":
-      return "border-amber-200 bg-amber-100 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400";
-    case "Low Realization":
-      return "border-orange-200 bg-orange-100 text-orange-700 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-400";
     case "Over Budget":
       return "border-rose-200 bg-rose-100 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-400";
     case "Near Budget Limit":
@@ -172,7 +163,7 @@ function formatEnumLabel(value: string) {
     .join(" ");
 }
 
-function getExpectedProgress(spk: {
+function getProgressTimeline(spk: {
   mulai: Date | null;
   selesaiTarget: Date | null;
 }) {
@@ -187,16 +178,14 @@ function getExpectedProgress(spk: {
 
   if (totalDuration <= 0) return null;
 
-  const expected = (elapsedDuration / totalDuration) * 100;
+  const progressTimeline = (elapsedDuration / totalDuration) * 100;
 
-  return Math.max(0, Math.min(100, expected));
+  return Math.max(0, Math.min(100, progressTimeline));
 }
 
 function getSpkIssues(spk: {
   statusSpk: string;
-  mulai: Date | null;
   selesaiTarget: Date | null;
-  progressSpk: number;
   nilaiSpk: number;
   totalRealization: number;
 }): SpkIssue[] {
@@ -209,23 +198,6 @@ function getSpkIssues(spk: {
 
   if (spk.selesaiTarget && new Date(spk.selesaiTarget) < today) {
     issues.push("Delayed");
-  }
-
-  const expectedProgress = getExpectedProgress({
-    mulai: spk.mulai,
-    selesaiTarget: spk.selesaiTarget,
-  });
-
-  if (
-    expectedProgress !== null &&
-    spk.progressSpk < expectedProgress - 20 &&
-    !issues.includes("Delayed")
-  ) {
-    issues.push("Behind Schedule");
-  }
-
-  if (spk.progressSpk >= 50 && spk.totalRealization < spk.nilaiSpk * 0.3) {
-    issues.push("Low Realization");
   }
 
   if (spk.totalRealization > spk.nilaiSpk) {
@@ -279,7 +251,9 @@ function getTimelineInfo(spk: {
   if (diffDays < 0) {
     return {
       label: "Past target date",
-      description: `This SPK is ${Math.abs(diffDays)} day(s) past its target finish date.`,
+      description: `This SPK is ${Math.abs(
+        diffDays,
+      )} day(s) past its target finish date.`,
       daysText: `${Math.abs(diffDays)} day(s) overdue`,
     };
   }
@@ -375,17 +349,16 @@ export default async function SpkDetailPage({ params }: PageProps) {
   const realizationPercent =
     nilaiSpk > 0 ? (totalRealization / nilaiSpk) * 100 : 0;
 
-  const progressPercent = clampPercent(spk.progressSpk ?? 0);
-  const expectedProgress = getExpectedProgress({
+  const progressTimelineRaw = getProgressTimeline({
     mulai: spk.mulai,
     selesaiTarget: spk.selesaiTarget,
   });
 
+  const progressTimeline = clampPercent(progressTimelineRaw ?? 0);
+
   const issues = getSpkIssues({
     statusSpk: spk.statusSpk,
-    mulai: spk.mulai,
     selesaiTarget: spk.selesaiTarget,
-    progressSpk: progressPercent,
     nilaiSpk,
     totalRealization,
   });
@@ -515,15 +488,15 @@ export default async function SpkDetailPage({ params }: PageProps) {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Progress Status
+              Timeline Progress
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-semibold">
-              {isCancelled ? "Cancelled" : `${progressPercent}%`}
+              {isCancelled ? "Cancelled" : `${progressTimeline.toFixed(1)}%`}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {getStatusLabel(spk.statusSpk)}
+              Based on start date and target finish date
             </p>
           </CardContent>
         </Card>
@@ -553,12 +526,12 @@ export default async function SpkDetailPage({ params }: PageProps) {
 
               <div className="space-y-1">
                 <p className="text-sm text-muted-foreground">
-                  Expected Progress
+                  Progress Timeline
                 </p>
                 <p className="font-medium">
-                  {expectedProgress === null
+                  {progressTimelineRaw === null
                     ? "-"
-                    : `${expectedProgress.toFixed(1)}%`}
+                    : `${progressTimeline.toFixed(1)}%`}
                 </p>
               </div>
             </div>
@@ -568,14 +541,18 @@ export default async function SpkDetailPage({ params }: PageProps) {
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm font-medium">
-                  {isCancelled ? "Progress (historical)" : "Progress"}
+                  {isCancelled
+                    ? "Timeline Progress (historical)"
+                    : "Timeline Progress"}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {isCancelled ? "Cancelled" : `${progressPercent}%`}
+                  {isCancelled
+                    ? "Cancelled"
+                    : `${progressTimeline.toFixed(1)}%`}
                 </p>
               </div>
 
-              <Progress value={isCancelled ? 0 : progressPercent} />
+              <Progress value={isCancelled ? 0 : progressTimeline} />
 
               <div className="space-y-1">
                 <p className="text-sm font-medium">{timelineInfo.label}</p>

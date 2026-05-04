@@ -49,6 +49,7 @@ model Contract {
   departmentId  String
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
+  completionDate DateTime?
   createdById   String?
   createdByName String?
   updatedById   String?

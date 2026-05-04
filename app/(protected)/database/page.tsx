@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { AddDepartmentDialog } from "@/components/database/add-department-dialog";
+import { EditDepartmentDialog } from "@/components/database/edit-department-dialog";
 import { DeleteDepartmentDialog } from "@/components/database/delete-department-dialog";
 
 export default async function DatabasePage() {
@@ -63,8 +64,7 @@ export default async function DatabasePage() {
                 <TableHead>Department</TableHead>
                 <TableHead className="text-center">Contracts</TableHead>
                 <TableHead className="text-center">SPK</TableHead>
-                <TableHead className="text-right">Open</TableHead>
-                <TableHead className="text-right">Delete</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
 
@@ -72,7 +72,7 @@ export default async function DatabasePage() {
               {errorMessage ? (
                 <TableRow>
                   <TableCell
-                    colSpan={5}
+                    colSpan={4}
                     className="h-24 text-center text-muted-foreground"
                   >
                     {errorMessage}
@@ -81,7 +81,7 @@ export default async function DatabasePage() {
               ) : departments.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={5}
+                    colSpan={4}
                     className="h-24 text-center text-muted-foreground"
                   >
                     No departments found.
@@ -111,19 +111,24 @@ export default async function DatabasePage() {
                       </TableCell>
 
                       <TableCell className="text-right">
-                        <Button asChild variant="outline" size="sm">
-                          <Link href={`/database/${department.slug}`}>
-                            Open
-                          </Link>
-                        </Button>
-                      </TableCell>
+                        <div className="flex justify-end gap-2">
+                          <Button asChild variant="outline" size="sm">
+                            <Link href={`/database/${department.slug}`}>
+                              Open
+                            </Link>
+                          </Button>
 
-                      <TableCell className="text-right">
-                        <DeleteDepartmentDialog
-                          id={department.id}
-                          name={department.name}
-                          disabled={isUsed}
-                        />
+                          <EditDepartmentDialog
+                            id={department.id}
+                            name={department.name}
+                          />
+
+                          <DeleteDepartmentDialog
+                            id={department.id}
+                            name={department.name}
+                            disabled={isUsed}
+                          />
+                        </div>
                       </TableCell>
                     </TableRow>
                   );

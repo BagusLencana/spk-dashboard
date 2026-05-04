@@ -49,6 +49,26 @@ function isCancelledSpk(statusSpk: string | null) {
   return rawStatus === "CANCELLED" || rawStatus === "CANCELED";
 }
 
+function getProgressTimeline(spk: {
+  mulai: Date | null;
+  selesaiTarget: Date | null;
+}) {
+  if (!spk.mulai || !spk.selesaiTarget) return 0;
+
+  const start = new Date(spk.mulai).getTime();
+  const target = new Date(spk.selesaiTarget).getTime();
+  const now = Date.now();
+
+  const totalDuration = target - start;
+  const elapsedDuration = now - start;
+
+  if (totalDuration <= 0) return 0;
+
+  const progressTimeline = (elapsedDuration / totalDuration) * 100;
+
+  return Math.max(0, Math.min(100, progressTimeline));
+}
+
 function getAllocationStatus(percent: number) {
   if (percent > 100) {
     return {
@@ -76,7 +96,6 @@ function getTimelineStatus(spk: {
   statusSpk: string | null;
   selesaiTarget: Date | null;
   selesaiActual: Date | null;
-  progressSpk: number | null;
 }) {
   const today = new Date();
   const rawStatus = (spk.statusSpk ?? "").toUpperCase();
@@ -85,10 +104,7 @@ function getTimelineStatus(spk: {
     return "CANCELLED";
   }
 
-  const isCompleted =
-    rawStatus === "COMPLETED" ||
-    (spk.progressSpk ?? 0) >= 100 ||
-    spk.selesaiActual !== null;
+  const isCompleted = rawStatus === "COMPLETED" || spk.selesaiActual !== null;
 
   if (isCompleted) return "COMPLETED";
 
@@ -167,7 +183,6 @@ export default async function ContractDashboardDetailPage({
   );
 
   const remainingAllocation = contractValue - totalSpkValue;
-
   const remainingAllocationToRealization = contractValue - totalRealization;
 
   const allocationPercent =
@@ -180,7 +195,6 @@ export default async function ContractDashboardDetailPage({
     totalSpkValue > 0 ? (totalRealization / totalSpkValue) * 100 : 0;
 
   const allocationStatus = getAllocationStatus(allocationPercent);
-
   const now = new Date();
 
   const dueIn30DaysCount = countedSpks.filter((spk) => {
@@ -216,7 +230,10 @@ export default async function ContractDashboardDetailPage({
     mulai: spk.mulai,
     selesaiTarget: spk.selesaiTarget,
     selesaiActual: spk.selesaiActual,
-    progressSpk: spk.progressSpk ?? 0,
+    progressSpk: getProgressTimeline({
+      mulai: spk.mulai,
+      selesaiTarget: spk.selesaiTarget,
+    }),
     statusSpk: spk.statusSpk,
   }));
 
@@ -273,6 +290,7 @@ export default async function ContractDashboardDetailPage({
             <CardTitle>Contract Overview</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
+            {/* Contract No */}
             <div className="flex items-center justify-between gap-4 border-b pb-3">
               <span className="text-sm text-muted-foreground">Contract No</span>
               <span className="text-right font-semibold">
@@ -280,6 +298,7 @@ export default async function ContractDashboardDetailPage({
               </span>
             </div>
 
+            {/* Contract Value */}
             <div className="flex items-center justify-between gap-4 border-b pb-3">
               <span className="text-sm text-muted-foreground">
                 Contract Value
@@ -289,11 +308,22 @@ export default async function ContractDashboardDetailPage({
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-4">
+            {/* Period */}
+            <div className="flex items-center justify-between gap-4 border-b pb-3">
               <span className="text-sm text-muted-foreground">Period</span>
               <span className="text-right font-medium">
                 {formatDate(contract.startDate)} -{" "}
                 {formatDate(contract.endDate)}
+              </span>
+            </div>
+
+            {/* Completion Date */}
+            <div className="flex items-center justify-between gap-4 border-b pb-3">
+              <span className="text-sm text-muted-foreground">
+                Target Completion
+              </span>
+              <span className="text-right font-medium">
+                {formatDate(contract.completionDate)}
               </span>
             </div>
           </CardContent>
@@ -435,25 +465,27 @@ export default async function ContractDashboardDetailPage({
             Complete SPK list under this contract.
           </p>
         </CardHeader>
+
         <CardContent>
           {contract.spks.length === 0 ? (
             <div className="flex min-h-[180px] items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">
               No SPK data available for this contract
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
+            <div className="w-full overflow-x-auto rounded-md border">
+              <Table className="min-w-[1200px]">
                 <TableHeader>
                   <TableRow>
                     <TableHead>No SPK</TableHead>
                     <TableHead>Judul SPK</TableHead>
                     <TableHead>Area</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Progress</TableHead>
+                    <TableHead className="text-right">Timeline</TableHead>
                     <TableHead className="text-right">Nilai SPK</TableHead>
                     <TableHead className="text-right">Realisasi</TableHead>
                     <TableHead className="text-right">Remaining</TableHead>
-                    <TableHead className="text-right">Target Date</TableHead>
+                    <TableHead className="text-right">Mulai</TableHead>
+                    <TableHead className="text-right">Target</TableHead>
                     <TableHead className="text-center">Detail</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -463,44 +495,63 @@ export default async function ContractDashboardDetailPage({
                     const spkRealization = Number(spk.realisasiAktual ?? 0);
                     const spkRemaining = Number(spk.nilaiSpk) - spkRealization;
                     const status = getTimelineStatus(spk);
+                    const progressTimeline = getProgressTimeline({
+                      mulai: spk.mulai,
+                      selesaiTarget: spk.selesaiTarget,
+                    });
 
                     return (
                       <TableRow key={spk.id}>
-                        <TableCell className="font-medium">
+                        <TableCell className="whitespace-nowrap font-medium">
                           {spk.noSpk}
                         </TableCell>
-                        <TableCell className="min-w-[240px]">
+
+                        <TableCell className="min-w-[260px]">
                           {spk.judulSpk}
                         </TableCell>
-                        <TableCell>{spk.area ?? "-"}</TableCell>
+
+                        <TableCell className="whitespace-nowrap">
+                          {spk.area ?? "-"}
+                        </TableCell>
+
                         <TableCell>
                           <span
-                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${getStatusBadgeClass(
+                            className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${getStatusBadgeClass(
                               status,
                             )}`}
                           >
                             {getStatusLabel(status)}
                           </span>
                         </TableCell>
-                        <TableCell className="text-right">
-                          {spk.progressSpk ?? 0}%
+
+                        <TableCell className="whitespace-nowrap text-right">
+                          {progressTimeline.toFixed(1)}%
                         </TableCell>
-                        <TableCell className="text-right">
+
+                        <TableCell className="whitespace-nowrap text-right">
                           {formatCurrency(Number(spk.nilaiSpk))}
                         </TableCell>
-                        <TableCell className="text-right">
+
+                        <TableCell className="whitespace-nowrap text-right">
                           {formatCurrency(spkRealization)}
                         </TableCell>
-                        <TableCell className="text-right">
+
+                        <TableCell className="whitespace-nowrap text-right">
                           {formatCurrency(spkRemaining)}
                         </TableCell>
-                        <TableCell className="text-right">
+
+                        <TableCell className="whitespace-nowrap text-right">
+                          {formatDate(spk.mulai)}
+                        </TableCell>
+
+                        <TableCell className="whitespace-nowrap text-right">
                           {formatDate(spk.selesaiTarget)}
                         </TableCell>
+
                         <TableCell className="text-center">
                           <Link
                             href={`/dashboard/${slug}/${contract.id}/${spk.id}`}
-                            className="inline-flex h-9 items-center justify-center rounded-md border px-3 text-sm font-medium transition-colors hover:bg-muted"
+                            className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-md border px-3 text-sm font-medium transition-colors hover:bg-muted"
                           >
                             View Detail
                           </Link>

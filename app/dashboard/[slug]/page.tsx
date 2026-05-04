@@ -3,11 +3,13 @@ import Link from "next/link";
 import { DepartmentDetailCards } from "@/components/dashboard/department-detail-cards";
 import { ContractStatusStackedChart } from "@/components/dashboard/contract-status-stacked-chart";
 import { ContractFinancialChart } from "@/components/dashboard/contract-financial-chart";
+import { ContractTimelineChart } from "@/components/dashboard/contract-timeline-chart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   getDepartmentContractFinancialChartData,
   getDepartmentContractStatusChartData,
   getDepartmentDetailSummary,
+  getDepartmentContractTimelineChartData,
 } from "@/lib/dashboard";
 import { ContractSummaryTable } from "@/components/dashboard/contract-summary-table";
 import { getDepartmentContractSummaryTableData } from "@/lib/dashboard";
@@ -27,12 +29,14 @@ export default async function DepartmentDashboardPage({ params }: PageProps) {
     summary,
     contractStatusData,
     contractFinancialData,
+    contractTimelineData,
     contractSummaryData,
     spkAttentionData,
   ] = await Promise.all([
     getDepartmentDetailSummary(slug),
     getDepartmentContractStatusChartData(slug),
     getDepartmentContractFinancialChartData(slug),
+    getDepartmentContractTimelineChartData(slug),
     getDepartmentContractSummaryTableData(slug),
     getDepartmentSpkAttentionTableData(slug),
   ]);
@@ -84,6 +88,7 @@ export default async function DepartmentDashboardPage({ params }: PageProps) {
         <div className="grid gap-4 xl:grid-cols-2">
           <ContractStatusStackedChart data={contractStatusData} />
           <ContractFinancialChart data={contractFinancialData} />
+          <ContractTimelineChart data={contractTimelineData} />
         </div>
       </section>
 

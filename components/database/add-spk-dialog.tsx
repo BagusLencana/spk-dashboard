@@ -39,7 +39,7 @@ export function AddSpkDialog({
   const [selesaiActual, setSelesaiActual] = useState("");
   const [nilaiSpk, setNilaiSpk] = useState("");
   const [realisasiAktual, setRealisasiAktual] = useState("");
-  const [progressSpk, setProgressSpk] = useState("0");
+  // const [progressSpk, setProgressSpk] = useState("0");
   const [statusSpk, setStatusSpk] = useState("IN_PROGRESS");
   const [area, setArea] = useState("");
   const [purchaseRequest, setPurchaseRequest] = useState("");
@@ -54,7 +54,7 @@ export function AddSpkDialog({
     setSelesaiActual("");
     setNilaiSpk("");
     setRealisasiAktual("");
-    setProgressSpk("0");
+    // setProgressSpk("0");
     setStatusSpk("IN_PROGRESS");
     setArea("");
     setPurchaseRequest("");
@@ -76,7 +76,7 @@ export function AddSpkDialog({
     formData.set("selesaiActual", selesaiActual);
     formData.set("nilaiSpk", nilaiSpk);
     formData.set("realisasiAktual", realisasiAktual);
-    formData.set("progressSpk", progressSpk);
+    // formData.set("progressSpk", progressSpk);
     formData.set("statusSpk", statusSpk);
     formData.set("area", area);
     formData.set("purchaseRequest", purchaseRequest);
@@ -190,7 +190,7 @@ export function AddSpkDialog({
             />
           </div>
 
-          <div className="space-y-2">
+          {/* <div className="space-y-2">
             <Label htmlFor="progressSpk">Progress SPK (%)</Label>
             <Input
               id="progressSpk"
@@ -200,7 +200,7 @@ export function AddSpkDialog({
               value={progressSpk}
               onChange={(e) => setProgressSpk(e.target.value)}
             />
-          </div>
+          </div> */}
 
           <div className="space-y-2">
             <Label htmlFor="statusSpk">Status SPK</Label>
@@ -244,7 +244,7 @@ export function AddSpkDialog({
             />
           </div>
 
-          <div className="space-y-2 sm:col-span-2">
+          <div className="space-y-2">
             <Label htmlFor="serviceAcceptance">Service Acceptance</Label>
             <Input
               id="serviceAcceptance"

@@ -42,8 +42,8 @@ function getIssueClasses(issue: SpkAttentionTableItem["issue"]) {
     return "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400";
   }
 
-  if (issue === "Behind Schedule") {
-    return "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400";
+  if (issue === "Over Budget") {
+    return "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400";
   }
 
   return "bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-400";
@@ -65,15 +65,15 @@ export function SpkAttentionTable({ data }: SpkAttentionTableProps) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-md border">
-      <Table>
+    <div className="w-full overflow-x-auto rounded-md border">
+      <Table className="min-w-[1200px]">
         <TableHeader>
           <TableRow>
             <TableHead>No SPK</TableHead>
             <TableHead>Title</TableHead>
             <TableHead>Contract</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className="text-right">Progress</TableHead>
+            <TableHead className="text-right">Timeline</TableHead>
             <TableHead className="text-right">SPK Value</TableHead>
             <TableHead className="text-right">Realization</TableHead>
             <TableHead className="text-right">Remaining</TableHead>
@@ -86,35 +86,39 @@ export function SpkAttentionTable({ data }: SpkAttentionTableProps) {
         <TableBody>
           {data.map((item) => (
             <TableRow key={item.spkId}>
-              <TableCell className="font-medium">{item.noSpk}</TableCell>
+              <TableCell className="whitespace-nowrap font-medium">
+                {item.noSpk}
+              </TableCell>
 
-              <TableCell className="min-w-[240px]">
+              <TableCell className="min-w-[260px]">
                 <div className="line-clamp-2">{item.judulSpk}</div>
               </TableCell>
 
-              <TableCell className="min-w-[220px]">
+              <TableCell className="min-w-[260px]">
                 <div className="text-sm font-medium">{item.contractNo}</div>
                 <div className="line-clamp-2 text-xs text-muted-foreground">
                   {item.contractTitle}
                 </div>
               </TableCell>
 
-              <TableCell>{getStatusLabel(item.status)}</TableCell>
+              <TableCell className="whitespace-nowrap">
+                {getStatusLabel(item.status)}
+              </TableCell>
 
-              <TableCell className="text-right">
+              <TableCell className="whitespace-nowrap text-right">
                 {formatPercent(item.progressSpk)}
               </TableCell>
 
-              <TableCell className="text-right">
+              <TableCell className="whitespace-nowrap text-right">
                 {formatCurrency(item.nilaiSpk)}
               </TableCell>
 
-              <TableCell className="text-right">
+              <TableCell className="whitespace-nowrap text-right">
                 {formatCurrency(item.totalRealization)}
               </TableCell>
 
               <TableCell
-                className={`text-right font-medium ${
+                className={`whitespace-nowrap text-right font-medium ${
                   item.remainingValue < 0
                     ? "text-red-600 dark:text-red-400"
                     : "text-muted-foreground"
@@ -123,11 +127,13 @@ export function SpkAttentionTable({ data }: SpkAttentionTableProps) {
                 {formatCurrency(item.remainingValue)}
               </TableCell>
 
-              <TableCell>{formatDate(item.targetDate)}</TableCell>
+              <TableCell className="whitespace-nowrap">
+                {formatDate(item.targetDate)}
+              </TableCell>
 
               <TableCell>
                 <span
-                  className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${getIssueClasses(
+                  className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${getIssueClasses(
                     item.issue,
                   )}`}
                 >

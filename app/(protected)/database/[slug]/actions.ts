@@ -25,6 +25,9 @@ export async function createContractAction(
     const descriptionRaw = String(formData.get("description") ?? "").trim();
     const startDateRaw = String(formData.get("startDate") ?? "").trim();
     const endDateRaw = String(formData.get("endDate") ?? "").trim();
+    const completionDateRaw = String(
+      formData.get("completionDate") ?? "",
+    ).trim();
     const contractValueRaw = String(formData.get("contractValue") ?? "").trim();
 
     if (!departmentId) {
@@ -45,6 +48,9 @@ export async function createContractAction(
 
     const startDate = startDateRaw ? new Date(startDateRaw) : null;
     const endDate = endDateRaw ? new Date(endDateRaw) : null;
+    const completionDate = completionDateRaw
+      ? new Date(completionDateRaw)
+      : null;
 
     if (startDate && Number.isNaN(startDate.getTime())) {
       return { success: false, message: "Start date is invalid." };
@@ -59,6 +65,10 @@ export async function createContractAction(
         success: false,
         message: "End date must be the same as or later than start date.",
       };
+    }
+
+    if (completionDate && Number.isNaN(completionDate.getTime())) {
+      return { success: false, message: "Completion date is invalid." };
     }
 
     let contractValue: number | null = null;
@@ -83,6 +93,7 @@ export async function createContractAction(
         description: descriptionRaw || null,
         startDate,
         endDate,
+        completionDate,
         contractValue,
         createdById: currentUser?.id ?? null,
         createdByName: currentUser?.name ?? currentUser?.email ?? null,
@@ -121,8 +132,17 @@ export async function updateContractAction(
     const descriptionRaw = String(formData.get("description") ?? "").trim();
     const startDateRaw = String(formData.get("startDate") ?? "").trim();
     const endDateRaw = String(formData.get("endDate") ?? "").trim();
+    const completionDateRaw = String(
+      formData.get("completionDate") ?? "",
+    ).trim();
+    const completionDate = completionDateRaw
+      ? new Date(completionDateRaw)
+      : null;
     const contractValueRaw = String(formData.get("contractValue") ?? "").trim();
 
+    if (completionDate && Number.isNaN(completionDate.getTime())) {
+      return { success: false, message: "Completion date is invalid." };
+    }
     if (!contractId) {
       return { success: false, message: "Contract ID is required." };
     }
@@ -179,6 +199,7 @@ export async function updateContractAction(
         description: descriptionRaw || null,
         startDate,
         endDate,
+        completionDate,
         contractValue,
         updatedById: currentUser?.id ?? null,
         updatedByName: currentUser?.name ?? currentUser?.email ?? null,

@@ -29,10 +29,11 @@ type EditContractDialogProps = {
     id: string;
     contractNo: string;
     title: string;
-    vendorName: string;
-    description: string;
+    vendorName: string | null;
+    description: string | null;
     startDate: Date | null;
     endDate: Date | null;
+    completionDate: Date | null;
     contractValue: string;
   };
   departmentSlug: string;
@@ -70,6 +71,11 @@ export function EditContractDialog({
     [contract.endDate],
   );
 
+  const defaultCompletionDate = useMemo(
+    () => formatDateInput(contract.completionDate),
+    [contract.completionDate],
+  );
+
   useEffect(() => {
     if (!state.message) return;
 
@@ -95,7 +101,7 @@ export function EditContractDialog({
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Edit Contract</DialogTitle>
           <DialogDescription>
@@ -103,51 +109,51 @@ export function EditContractDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form action={formAction} className="space-y-4">
+        <form action={formAction} className="space-y-5">
           <input type="hidden" name="contractId" value={contract.id} />
           <input type="hidden" name="departmentSlug" value={departmentSlug} />
 
-          <div className="space-y-2">
-            <Label htmlFor={`contractNo-${contract.id}`}>Contract No</Label>
-            <Input
-              id={`contractNo-${contract.id}`}
-              name="contractNo"
-              defaultValue={contract.contractNo}
-              required
-            />
-          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor={`contractNo-${contract.id}`}>Contract No</Label>
+              <Input
+                id={`contractNo-${contract.id}`}
+                name="contractNo"
+                defaultValue={contract.contractNo}
+                required
+              />
+            </div>
 
-          <div className="space-y-2">
-            <Label htmlFor={`title-${contract.id}`}>Title</Label>
-            <Input
-              id={`title-${contract.id}`}
-              name="title"
-              defaultValue={contract.title}
-              required
-            />
-          </div>
+            <div className="space-y-2">
+              <Label htmlFor={`vendorName-${contract.id}`}>Vendor</Label>
+              <Input
+                id={`vendorName-${contract.id}`}
+                name="vendorName"
+                defaultValue={contract.vendorName ?? ""}
+              />
+            </div>
 
-          <div className="space-y-2">
-            <Label htmlFor={`vendorName-${contract.id}`}>Vendor</Label>
-            <Input
-              id={`vendorName-${contract.id}`}
-              name="vendorName"
-              defaultValue={contract.vendorName}
-            />
-          </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor={`title-${contract.id}`}>Title</Label>
+              <Input
+                id={`title-${contract.id}`}
+                name="title"
+                defaultValue={contract.title}
+                required
+              />
+            </div>
 
-          <div className="space-y-2">
-            <Label htmlFor={`description-${contract.id}`}>Description</Label>
-            <Textarea
-              id={`description-${contract.id}`}
-              name="description"
-              defaultValue={contract.description}
-              placeholder="Enter contract description"
-              rows={4}
-            />
-          </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor={`description-${contract.id}`}>Description</Label>
+              <Textarea
+                id={`description-${contract.id}`}
+                name="description"
+                defaultValue={contract.description ?? ""}
+                placeholder="Enter contract description"
+                rows={4}
+              />
+            </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={`startDate-${contract.id}`}>Start Date</Label>
               <Input
@@ -167,20 +173,32 @@ export function EditContractDialog({
                 defaultValue={defaultEndDate}
               />
             </div>
-          </div>
 
-          <div className="space-y-2">
-            <Label htmlFor={`contractValue-${contract.id}`}>
-              Contract Value
-            </Label>
-            <Input
-              id={`contractValue-${contract.id}`}
-              name="contractValue"
-              type="number"
-              min="0"
-              step="1"
-              defaultValue={contract.contractValue}
-            />
+            <div className="space-y-2">
+              <Label htmlFor={`completionDate-${contract.id}`}>
+                Completion Date
+              </Label>
+              <Input
+                id={`completionDate-${contract.id}`}
+                name="completionDate"
+                type="date"
+                defaultValue={defaultCompletionDate}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor={`contractValue-${contract.id}`}>
+                Contract Value
+              </Label>
+              <Input
+                id={`contractValue-${contract.id}`}
+                name="contractValue"
+                type="number"
+                min="0"
+                step="1"
+                defaultValue={contract.contractValue}
+              />
+            </div>
           </div>
 
           <DialogFooter>

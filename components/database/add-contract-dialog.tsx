@@ -58,7 +58,7 @@ export function AddContractDialog({
         <Button type="button">Add Contract</Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Add Contract</DialogTitle>
           <DialogDescription>
@@ -66,50 +66,50 @@ export function AddContractDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form ref={formRef} action={handleSubmit} className="space-y-4">
+        <form ref={formRef} action={handleSubmit} className="space-y-5">
           <input type="hidden" name="departmentId" value={departmentId} />
           <input type="hidden" name="departmentSlug" value={departmentSlug} />
 
-          <div className="space-y-2">
-            <Label htmlFor="contractNo">Contract No</Label>
-            <Input
-              id="contractNo"
-              name="contractNo"
-              placeholder="Enter contract number"
-              required
-            />
-          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="contractNo">Contract No</Label>
+              <Input
+                id="contractNo"
+                name="contractNo"
+                placeholder="Enter contract number"
+                required
+              />
+            </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="title">Title</Label>
-            <Input
-              id="title"
-              name="title"
-              placeholder="Enter contract title"
-              required
-            />
-          </div>
+            <div className="space-y-2">
+              <Label htmlFor="vendorName">Vendor</Label>
+              <Input
+                id="vendorName"
+                name="vendorName"
+                placeholder="Enter vendor name"
+              />
+            </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="vendorName">Vendor</Label>
-            <Input
-              id="vendorName"
-              name="vendorName"
-              placeholder="Enter vendor name"
-            />
-          </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor="title">Title</Label>
+              <Input
+                id="title"
+                name="title"
+                placeholder="Enter contract title"
+                required
+              />
+            </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
-            <Textarea
-              id="description"
-              name="description"
-              placeholder="Enter contract description"
-              rows={4}
-            />
-          </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                name="description"
+                placeholder="Enter contract description"
+                rows={4}
+              />
+            </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="startDate">Start Date</Label>
               <Input id="startDate" name="startDate" type="date" />
@@ -119,18 +119,23 @@ export function AddContractDialog({
               <Label htmlFor="endDate">End Date</Label>
               <Input id="endDate" name="endDate" type="date" />
             </div>
-          </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="contractValue">Contract Value</Label>
-            <Input
-              id="contractValue"
-              name="contractValue"
-              type="number"
-              min="0"
-              step="1"
-              placeholder="Enter contract value"
-            />
+            <div className="space-y-2">
+              <Label htmlFor="completionDate">Completion Date</Label>
+              <Input id="completionDate" name="completionDate" type="date" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="contractValue">Contract Value</Label>
+              <Input
+                id="contractValue"
+                name="contractValue"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="Enter contract value"
+              />
+            </div>
           </div>
 
           <DialogFooter>
