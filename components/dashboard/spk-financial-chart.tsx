@@ -21,6 +21,7 @@ export type SpkFinancialChartItem = {
   realisasi: number;
   remaining: number;
 };
+import { formatCurrencyChart, formatCurrencyShort } from "@/lib/format";
 
 type SpkFinancialChartProps = {
   data: SpkFinancialChartItem[];
@@ -41,30 +42,6 @@ const MIN_CHART_HEIGHT = 340;
 const MAX_SCROLL_HEIGHT = 440;
 const Y_AXIS_WIDTH = 130;
 const REALIZATION_COLOR = "#3b82f6";
-
-function formatCurrencyShort(value: number) {
-  if (value >= 1_000_000_000) {
-    return `Rp ${(value / 1_000_000_000).toFixed(1)} B`;
-  }
-
-  if (value >= 1_000_000) {
-    return `Rp ${(value / 1_000_000).toFixed(1)} M`;
-  }
-
-  return `Rp ${value.toLocaleString("id-ID")}`;
-}
-
-function formatCurrencyTooltip(value: number) {
-  if (value >= 1_000_000_000) {
-    return `Rp ${(value / 1_000_000_000).toFixed(1)} B`;
-  }
-
-  if (value >= 1_000_000) {
-    return `Rp ${(value / 1_000_000).toFixed(1)} M`;
-  }
-
-  return `Rp ${value.toLocaleString("id-ID")}`;
-}
 
 function truncateLabel(value: string, max = 22) {
   if (value.length <= max) return value;
@@ -115,21 +92,21 @@ function CustomTooltip({
         <div className="flex justify-between gap-2">
           <span>Value</span>
           <span className="text-right">
-            {formatCurrencyTooltip(item.nilaiSpk)}
+            {formatCurrencyShort(item.nilaiSpk)}
           </span>
         </div>
 
         <div className="flex justify-between gap-2">
           <span>Real</span>
           <span className="text-right">
-            {formatCurrencyTooltip(item.realisasi)}
+            {formatCurrencyShort(item.realisasi)}
           </span>
         </div>
 
         <div className="flex justify-between gap-2">
           <span>Remain</span>
           <span className="text-right">
-            {formatCurrencyTooltip(item.remaining)}
+            {formatCurrencyShort(item.remaining)}
           </span>
         </div>
 
@@ -192,7 +169,7 @@ export function SpkFinancialChart({ data }: SpkFinancialChartProps) {
               />
               <XAxis
                 type="number"
-                tickFormatter={formatCurrencyShort}
+                tickFormatter={formatCurrencyChart}
                 stroke={AXIS_COLOR}
                 tick={{ fill: AXIS_COLOR, fontSize: 12 }}
               />

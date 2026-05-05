@@ -12,6 +12,7 @@ import {
 import { useTheme } from "next-themes";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { ContractFinancialChartItem } from "@/lib/dashboard";
+import { formatCurrencyChart, formatCurrencyShort } from "@/lib/format";
 
 type ContractFinancialChartProps = {
   data: ContractFinancialChartItem[];
@@ -24,27 +25,6 @@ const CHART_CATEGORY_GAP = 18;
 const CONTRACT_COLOR = "#818cf8";
 const SPK_COLOR = "#10b981";
 const REALIZATION_COLOR = "#f59e0b";
-
-function formatCurrencyCompact(value: number) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
-}
-
-function formatCurrencyTooltip(value: number) {
-  if (value >= 1_000_000_000) {
-    return `Rp ${(value / 1_000_000_000).toFixed(1)} B`;
-  }
-
-  if (value >= 1_000_000) {
-    return `Rp ${(value / 1_000_000).toFixed(1)} M`;
-  }
-
-  return `Rp ${value.toLocaleString("id-ID")}`;
-}
 
 type NestedFinancialBarProps = {
   x?: number;
@@ -171,21 +151,21 @@ function CustomFinancialTooltip({
         <div className="flex justify-between gap-2">
           <span style={{ color: CONTRACT_COLOR }}>Contract</span>
           <span style={{ color: CONTRACT_COLOR }}>
-            {formatCurrencyTooltip(item.contractValue)}
+            {formatCurrencyChart(item.contractValue)}
           </span>
         </div>
 
         <div className="flex justify-between gap-2">
           <span style={{ color: SPK_COLOR }}>SPK</span>
           <span style={{ color: SPK_COLOR }}>
-            {formatCurrencyTooltip(item.spkValue)}
+            {formatCurrencyShort(item.spkValue)}
           </span>
         </div>
 
         <div className="flex justify-between gap-2">
           <span style={{ color: REALIZATION_COLOR }}>Real</span>
           <span style={{ color: REALIZATION_COLOR }}>
-            {formatCurrencyTooltip(item.totalRealization)}
+            {formatCurrencyShort(item.totalRealization)}
           </span>
         </div>
       </div>
@@ -255,7 +235,7 @@ export function ContractFinancialChart({ data }: ContractFinancialChartProps) {
               />
               <XAxis
                 type="number"
-                tickFormatter={formatCurrencyCompact}
+                tickFormatter={formatCurrencyChart}
                 stroke={AXIS_COLOR}
                 tick={{ fill: AXIS_COLOR, fontSize: 12 }}
               />

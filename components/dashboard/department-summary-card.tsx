@@ -35,7 +35,7 @@ export function DepartmentSummaryCard({ item }: DepartmentSummaryCardProps) {
       <CardContent className="space-y-4">
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-lg border p-3">
-            <p className="text-xs text-muted-foreground">On-Time</p>
+            <p className="text-xs text-muted-foreground">In Progress</p>
             <p className="mt-1 text-xl font-semibold">{item.onTimeSpk}</p>
           </div>
 

@@ -12,6 +12,7 @@ import {
 import { useTheme } from "next-themes";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DepartmentComparisonItem } from "@/lib/dashboard";
+import { formatCurrencyChart, formatCurrencyShort } from "@/lib/format";
 
 type DepartmentComparisonChartsProps = {
   data: DepartmentComparisonItem[];
@@ -27,27 +28,6 @@ const CONTRACT_COLOR = "#818cf8";
 const SPK_COLOR = "#10b981";
 const REALIZATION_COLOR = "#f59e0b";
 const CONTRACTS_COUNT_COLOR = "#3b82f6";
-
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
-}
-
-function formatCurrencyTooltip(value: number) {
-  if (value >= 1_000_000_000) {
-    return `Rp ${(value / 1_000_000_000).toFixed(1)} B`;
-  }
-
-  if (value >= 1_000_000) {
-    return `Rp ${(value / 1_000_000).toFixed(1)} M`;
-  }
-
-  return `Rp ${value.toLocaleString("id-ID")}`;
-}
 
 function formatNumber(value: number) {
   return new Intl.NumberFormat("id-ID").format(value);
@@ -223,21 +203,21 @@ function CustomFinancialTooltip({
         <div className="flex justify-between">
           <span style={{ color: CONTRACT_COLOR }}>Contract</span>
           <span style={{ color: CONTRACT_COLOR }}>
-            {formatCurrencyTooltip(item.totalContractValue)}
+            {formatCurrencyShort(item.totalContractValue)}
           </span>
         </div>
 
         <div className="flex justify-between">
           <span style={{ color: SPK_COLOR }}>SPK</span>
           <span style={{ color: SPK_COLOR }}>
-            {formatCurrencyTooltip(item.totalSpkValue)}
+            {formatCurrencyShort(item.totalSpkValue)}
           </span>
         </div>
 
         <div className="flex justify-between">
           <span style={{ color: REALIZATION_COLOR }}>Real</span>
           <span style={{ color: REALIZATION_COLOR }}>
-            {formatCurrencyTooltip(item.totalRealization)}
+            {formatCurrencyShort(item.totalRealization)}
           </span>
         </div>
       </div>
@@ -395,7 +375,7 @@ export function DepartmentComparisonCharts({
                 />
                 <XAxis
                   type="number"
-                  tickFormatter={formatCurrency}
+                  tickFormatter={formatCurrencyChart}
                   stroke={AXIS_COLOR}
                   tick={{ fill: AXIS_COLOR, fontSize: 12 }}
                 />

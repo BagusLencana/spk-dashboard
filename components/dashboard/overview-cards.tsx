@@ -117,11 +117,6 @@ export function OverviewCards({ overview }: OverviewCardsProps) {
                 : "text-emerald-600 dark:text-emerald-400"
             }
           />
-          <DetailRow
-            label="Allocation Status"
-            value={allocationStatus.label}
-            valueClassName={allocationStatus.className}
-          />
         </CardContent>
       </Card>
 
