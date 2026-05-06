@@ -45,12 +45,12 @@ export async function Sidebar() {
             Field Subang
           </SidebarLink>
 
-          <SidebarLink
+          {/* <SidebarLink
             href="/dashboard/field/jatibarang"
             icon={<LayoutDashboard className="h-4 w-4" />}
           >
             Field Jatibarang
-          </SidebarLink>
+          </SidebarLink> */}
 
           <SidebarLink
             href="/dashboard/field/ogt"
@@ -59,12 +59,12 @@ export async function Sidebar() {
             Field OGT
           </SidebarLink>
 
-          <SidebarLink
+          {/* <SidebarLink
             href="/dashboard/field/tambun"
             icon={<LayoutDashboard className="h-4 w-4" />}
           >
             Field Tambun
-          </SidebarLink>
+          </SidebarLink> */}
 
           <SidebarLink href="/database" icon={<Database className="h-4 w-4" />}>
             Database
