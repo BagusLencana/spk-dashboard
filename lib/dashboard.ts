@@ -167,14 +167,17 @@ export function getSpkMonitoringStatus(spk: {
     return "CANCELLED" as const;
   }
 
-  const isCompleted = rawStatus === "COMPLETED" || spk.selesaiActual !== null;
+  if (rawStatus === "COMPLETED") {
+    return "COMPLETED" as const;
+  }
 
-  if (isCompleted) return "COMPLETED" as const;
+  if (rawStatus === "DELAYED") {
+    return "DELAYED" as const;
+  }
 
-  const isDelayed =
-    spk.selesaiTarget !== null && new Date(spk.selesaiTarget) < today;
-
-  if (isDelayed) return "DELAYED" as const;
+  if (spk.selesaiTarget && new Date(spk.selesaiTarget) < today) {
+    return "DELAYED" as const;
+  }
 
   return "ON_TIME" as const;
 }

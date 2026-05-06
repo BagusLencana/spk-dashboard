@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Printer } from "lucide-react";
 
 import {
   getFieldDashboardOverview,
@@ -54,19 +56,30 @@ export default async function FieldDashboardPage({ params }: PageProps) {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-muted-foreground">
-          Field Dashboard
-        </p>
+      <section className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div className="space-y-2">
+          <p className="text-sm font-medium text-muted-foreground">
+            Field Dashboard
+          </p>
 
-        <h1 className="text-3xl font-bold tracking-tight">
-          {selectedField.label} Monitoring Dashboard
-        </h1>
+          <h1 className="text-3xl font-bold tracking-tight">
+            {selectedField.label} Monitoring Dashboard
+          </h1>
 
-        <p className="text-sm text-muted-foreground">
-          Executive monitoring summary across departments, contracts, and SPK
-          performance under {selectedField.label}.
-        </p>
+          <p className="text-sm text-muted-foreground">
+            Executive monitoring summary across departments, contracts, and SPK
+            performance under {selectedField.label}.
+          </p>
+        </div>
+
+        <Link
+          href={`/report/${field}`}
+          target="_blank"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted"
+        >
+          <Printer className="h-4 w-4" />
+          Print Report
+        </Link>
       </section>
 
       <OverviewCards overview={overview} />

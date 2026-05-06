@@ -104,9 +104,13 @@ function getTimelineStatus(spk: {
     return "CANCELLED";
   }
 
-  const isCompleted = rawStatus === "COMPLETED" || spk.selesaiActual !== null;
+  if (rawStatus === "COMPLETED") {
+    return "COMPLETED";
+  }
 
-  if (isCompleted) return "COMPLETED";
+  if (rawStatus === "DELAYED") {
+    return "DELAYED";
+  }
 
   if (spk.selesaiTarget && new Date(spk.selesaiTarget) < today) {
     return "DELAYED";

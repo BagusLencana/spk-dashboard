@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Printer } from "lucide-react";
 
 import { DepartmentDetailCards } from "@/components/dashboard/department-detail-cards";
 import { ContractStatusStackedChart } from "@/components/dashboard/contract-status-stacked-chart";
@@ -10,11 +11,11 @@ import {
   getDepartmentContractStatusChartData,
   getDepartmentDetailSummary,
   getDepartmentContractTimelineChartData,
+  getDepartmentContractSummaryTableData,
+  getDepartmentSpkAttentionTableData,
 } from "@/lib/dashboard";
 import { ContractSummaryTable } from "@/components/dashboard/contract-summary-table";
-import { getDepartmentContractSummaryTableData } from "@/lib/dashboard";
 import { SpkAttentionTable } from "@/components/dashboard/spk-attention-table";
-import { getDepartmentSpkAttentionTableData } from "@/lib/dashboard";
 
 type PageProps = {
   params: Promise<{
@@ -55,21 +56,32 @@ export default async function DepartmentDashboardPage({ params }: PageProps) {
           <span>{summary.name}</span>
         </div>
 
-        <div className="space-y-2">
-          <div className="space-y-1">
-            <p className="text-sm font-medium text-muted-foreground">
-              Department Dashboard
+        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <div className="space-y-2">
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-muted-foreground">
+                Department Dashboard
+              </p>
+              <h1 className="text-3xl font-bold tracking-tight">
+                {summary.name} Monitoring Dashboard
+              </h1>
+            </div>
+
+            <p className="max-w-3xl text-sm text-muted-foreground">
+              Detailed monitoring of contract performance, SPK status
+              distribution, and financial realization for the {summary.name}{" "}
+              department.
             </p>
-            <h1 className="text-3xl font-bold tracking-tight">
-              {summary.name} Monitoring Dashboard
-            </h1>
           </div>
 
-          <p className="max-w-3xl text-sm text-muted-foreground">
-            Detailed monitoring of contract performance, SPK status
-            distribution, and financial realization for the {summary.name}{" "}
-            department.
-          </p>
+          <Link
+            href={`/report/${slug}`}
+            target="_blank"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted"
+          >
+            <Printer className="h-4 w-4" />
+            Print Report
+          </Link>
         </div>
       </section>
 
@@ -96,8 +108,10 @@ export default async function DepartmentDashboardPage({ params }: PageProps) {
         <Card className="border-border/60 shadow-sm">
           <CardHeader className="space-y-1">
             <CardTitle>Contract Summary</CardTitle>
-            <ContractSummaryTable data={contractSummaryData} slug={slug} />
           </CardHeader>
+          <CardContent>
+            <ContractSummaryTable data={contractSummaryData} slug={slug} />
+          </CardContent>
         </Card>
 
         <Card className="border-border/60 shadow-sm">

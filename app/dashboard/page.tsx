@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { Printer } from "lucide-react";
+
 import {
   getDashboardOverview,
   getDepartmentDashboardSummaries,
@@ -16,14 +19,25 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Contract Monitoring Dashboard
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Executive monitoring summary across all departments, contracts, and
-          SPK performance.
-        </p>
+      <section className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight">
+            Contract Monitoring Dashboard
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Executive monitoring summary across all departments, contracts, and
+            SPK performance.
+          </p>
+        </div>
+
+        <Link
+          href="/report"
+          target="_blank"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted"
+        >
+          <Printer className="h-4 w-4" />
+          Print Report
+        </Link>
       </section>
 
       <OverviewCards overview={overview} />

@@ -32,7 +32,6 @@ import {
 import { cn } from "@/lib/utils";
 import { logout } from "@/app/actions/logout";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Printer } from "lucide-react";
 
 type HeaderUser = {
   name: string | null;
@@ -215,22 +214,6 @@ export function DashboardHeader({
                 {subtitle}
               </p>
             </div>
-
-            {/* Print Button */}
-            <button
-              onClick={() => {
-                if (pathname.startsWith("/dashboard/field/")) {
-                  const field = pathname.split("/")[3];
-                  window.open(`/report/${field}`, "_blank");
-                } else {
-                  window.open(`/report`, "_blank");
-                }
-              }}
-              className="hidden items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-muted md:flex"
-            >
-              <Printer className="h-4 w-4" />
-              Print Report
-            </button>
           </div>
         </div>
 
