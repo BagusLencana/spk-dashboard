@@ -5,15 +5,24 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 
-async function requireAdmin() {
+type ActionResult = {
+  error?: string;
+  success?: string;
+};
+
+async function requireAdmin(): Promise<ActionResult | null> {
   const user = await getCurrentUser();
 
   if (!user) {
-    return { error: "Unauthorized. Please login first." };
+    return {
+      error: "Unauthorized. Please login first.",
+    };
   }
 
   if (user.role !== "ADMIN" && user.role !== "SUPERADMIN") {
-    return { error: "Forbidden. You do not have permission." };
+    return {
+      error: "Forbidden. You do not have permission.",
+    };
   }
 
   return null;
@@ -31,14 +40,18 @@ function slugifyDepartment(name: string) {
     .replace(/^-+|-+$/g, "");
 }
 
-export async function createDepartment(formData: FormData) {
+export async function createDepartment(
+  formData: FormData,
+): Promise<ActionResult> {
   const authError = await requireAdmin();
   if (authError) return authError;
 
   const name = String(formData.get("name") ?? "").trim();
 
   if (!name) {
-    return { error: "Department name is required." };
+    return {
+      error: "Department name is required.",
+    };
   }
 
   const normalized = normalizeDepartmentName(name);
@@ -51,7 +64,9 @@ export async function createDepartment(formData: FormData) {
   });
 
   if (existing) {
-    return { error: "Department already exists." };
+    return {
+      error: "Department already exists.",
+    };
   }
 
   await prisma.department.create({
@@ -64,10 +79,14 @@ export async function createDepartment(formData: FormData) {
 
   revalidatePath("/database");
 
-  return { success: "Department created successfully." };
+  return {
+    success: "Department created successfully.",
+  };
 }
 
-export async function updateDepartment(formData: FormData) {
+export async function updateDepartment(
+  formData: FormData,
+): Promise<ActionResult> {
   const authError = await requireAdmin();
   if (authError) return authError;
 
@@ -75,11 +94,15 @@ export async function updateDepartment(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
 
   if (!id) {
-    return { error: "Department id is required." };
+    return {
+      error: "Department id is required.",
+    };
   }
 
   if (!name) {
-    return { error: "Department name is required." };
+    return {
+      error: "Department name is required.",
+    };
   }
 
   const department = await prisma.department.findUnique({
@@ -87,7 +110,9 @@ export async function updateDepartment(formData: FormData) {
   });
 
   if (!department) {
-    return { error: "Department not found." };
+    return {
+      error: "Department not found.",
+    };
   }
 
   const normalized = normalizeDepartmentName(name);
@@ -103,7 +128,9 @@ export async function updateDepartment(formData: FormData) {
   });
 
   if (existing) {
-    return { error: "Another department with this name already exists." };
+    return {
+      error: "Another department with this name already exists.",
+    };
   }
 
   await prisma.department.update({
@@ -119,17 +146,23 @@ export async function updateDepartment(formData: FormData) {
   revalidatePath(`/database/${department.slug}`);
   revalidatePath(`/database/${slug}`);
 
-  return { success: "Department updated successfully." };
+  return {
+    success: "Department updated successfully.",
+  };
 }
 
-export async function deleteDepartment(formData: FormData) {
+export async function deleteDepartment(
+  formData: FormData,
+): Promise<ActionResult> {
   const authError = await requireAdmin();
   if (authError) return authError;
 
   const id = String(formData.get("id") ?? "").trim();
 
   if (!id) {
-    return { error: "Department id is required." };
+    return {
+      error: "Department id is required.",
+    };
   }
 
   const department = await prisma.department.findUnique({
@@ -145,7 +178,9 @@ export async function deleteDepartment(formData: FormData) {
   });
 
   if (!department) {
-    return { error: "Department not found." };
+    return {
+      error: "Department not found.",
+    };
   }
 
   if (department._count.contracts > 0 || department._count.spks > 0) {
@@ -160,5 +195,7 @@ export async function deleteDepartment(formData: FormData) {
 
   revalidatePath("/database");
 
-  return { success: "Department deleted successfully." };
+  return {
+    success: "Department deleted successfully.",
+  };
 }

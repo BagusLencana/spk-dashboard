@@ -141,7 +141,9 @@ export function ReportDashboardCharts({ data }: Props) {
                   dataKey="totalContractValue"
                   position="right"
                   fontSize={9}
-                  formatter={(value: number) => formatCurrencyChart(value)}
+                  formatter={(value) =>
+                    typeof value === "number" ? formatCurrencyChart(value) : ""
+                  }
                 />
               </Bar>
 
@@ -150,7 +152,9 @@ export function ReportDashboardCharts({ data }: Props) {
                   dataKey="totalSpkValue"
                   position="right"
                   fontSize={9}
-                  formatter={(value: number) => formatCurrencyChart(value)}
+                  formatter={(value) =>
+                    typeof value === "number" ? formatCurrencyChart(value) : ""
+                  }
                 />
               </Bar>
 
@@ -163,7 +167,9 @@ export function ReportDashboardCharts({ data }: Props) {
                   dataKey="totalRealization"
                   position="right"
                   fontSize={9}
-                  formatter={(value: number) => formatCurrencyChart(value)}
+                  formatter={(value) =>
+                    typeof value === "number" ? formatCurrencyChart(value) : ""
+                  }
                 />
               </Bar>
             </BarChart>
