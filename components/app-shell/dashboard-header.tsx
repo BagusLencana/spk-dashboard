@@ -32,6 +32,7 @@ import {
 import { cn } from "@/lib/utils";
 import { logout } from "@/app/actions/logout";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Printer } from "lucide-react";
 
 type HeaderUser = {
   name: string | null;
@@ -207,9 +208,29 @@ export function DashboardHeader({
             </Sheet>
           </div>
 
-          <div className="min-w-0">
-            <h1 className="truncate text-lg font-semibold">{title}</h1>
-            <p className="truncate text-sm text-muted-foreground">{subtitle}</p>
+          <div className="flex w-full items-center justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="truncate text-lg font-semibold">{title}</h1>
+              <p className="truncate text-sm text-muted-foreground">
+                {subtitle}
+              </p>
+            </div>
+
+            {/* Print Button */}
+            <button
+              onClick={() => {
+                if (pathname.startsWith("/dashboard/field/")) {
+                  const field = pathname.split("/")[3];
+                  window.open(`/report/${field}`, "_blank");
+                } else {
+                  window.open(`/report`, "_blank");
+                }
+              }}
+              className="hidden items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-muted md:flex"
+            >
+              <Printer className="h-4 w-4" />
+              Print Report
+            </button>
           </div>
         </div>
 

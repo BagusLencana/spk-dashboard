@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { FieldArea } from "@prisma/client";
 
 type ActionResult = {
   error?: string;
@@ -39,6 +40,15 @@ function slugifyDepartment(name: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+function getFieldArea(value: FormDataEntryValue | null): FieldArea {
+  const fieldArea = String(value ?? "OSF_ZONA_7");
+
+  if (fieldArea in FieldArea) {
+    return fieldArea as FieldArea;
+  }
+
+  return FieldArea.OSF_ZONA_7;
+}
 
 export async function createDepartment(
   formData: FormData,
@@ -47,7 +57,7 @@ export async function createDepartment(
   if (authError) return authError;
 
   const name = String(formData.get("name") ?? "").trim();
-  const fieldArea = String(formData.get("fieldArea") ?? "OSF_ZONA_7");
+  const fieldArea = getFieldArea(formData.get("fieldArea"));
 
   if (!name) {
     return {
@@ -94,7 +104,7 @@ export async function updateDepartment(
 
   const id = String(formData.get("id") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
-  const fieldArea = String(formData.get("fieldArea") ?? "OSF_ZONA_7");
+  const fieldArea = getFieldArea(formData.get("fieldArea"));
 
   if (!id) {
     return {

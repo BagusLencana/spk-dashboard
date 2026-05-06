@@ -363,10 +363,10 @@ export default async function FieldReportPage({ params }: PageProps) {
 
                 <tbody>
                   {dept.data.map((spk) => (
-                    <tr key={spk.id}>
+                    <tr key={spk.spkId}>
                       <td className="border p-2">{spk.noSpk}</td>
                       <td className="border p-2">{spk.judulSpk}</td>
-                      <td className="border p-2 text-right">{spk.statusSpk}</td>
+                      <td className="border p-2 text-right">{spk.status}</td>
                       <td className="border p-2 text-right">{spk.issue}</td>
                     </tr>
                   ))}
