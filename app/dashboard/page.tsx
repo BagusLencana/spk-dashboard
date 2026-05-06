@@ -18,7 +18,7 @@ export default async function DashboardPage() {
     <div className="space-y-6">
       <section className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold tracking-tight">
-          Contract-SPK Monitoring Dashboard
+          Contract Monitoring Dashboard
         </h1>
         <p className="text-sm text-muted-foreground">
           Executive monitoring summary across all departments, contracts, and

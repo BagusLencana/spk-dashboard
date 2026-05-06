@@ -28,7 +28,42 @@ export async function Sidebar() {
             href="/dashboard"
             icon={<LayoutDashboard className="h-4 w-4" />}
           >
-            Dashboard
+            All Fields
+          </SidebarLink>
+
+          <SidebarLink
+            href="/dashboard/field/osf"
+            icon={<LayoutDashboard className="h-4 w-4" />}
+          >
+            OSF Zona 7
+          </SidebarLink>
+
+          <SidebarLink
+            href="/dashboard/field/subang"
+            icon={<LayoutDashboard className="h-4 w-4" />}
+          >
+            Field Subang
+          </SidebarLink>
+
+          <SidebarLink
+            href="/dashboard/field/jatibarang"
+            icon={<LayoutDashboard className="h-4 w-4" />}
+          >
+            Field Jatibarang
+          </SidebarLink>
+
+          <SidebarLink
+            href="/dashboard/field/ogt"
+            icon={<LayoutDashboard className="h-4 w-4" />}
+          >
+            Field OGT
+          </SidebarLink>
+
+          <SidebarLink
+            href="/dashboard/field/tambun"
+            icon={<LayoutDashboard className="h-4 w-4" />}
+          >
+            Field Tambun
           </SidebarLink>
 
           <SidebarLink href="/database" icon={<Database className="h-4 w-4" />}>

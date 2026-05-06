@@ -18,25 +18,35 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 
-const departments = [
+const fields = [
   {
-    title: "All Departments",
+    title: "All Fields",
     href: "/dashboard",
     icon: LayoutDashboard,
   },
   {
-    title: "OSF",
-    href: "/dashboard/osf",
+    title: "OSF Zona 7",
+    href: "/dashboard/field/osf",
     icon: Building2,
   },
   {
-    title: "Construction",
-    href: "/dashboard/construction",
+    title: "Field Subang",
+    href: "/dashboard/field/subang",
     icon: Building2,
   },
   {
-    title: "HSSE",
-    href: "/dashboard/hsse",
+    title: "Field Jatibarang",
+    href: "/dashboard/field/jatibarang",
+    icon: Building2,
+  },
+  {
+    title: "Field OGT",
+    href: "/dashboard/field/ogt",
+    icon: Building2,
+  },
+  {
+    title: "Field Tambun",
+    href: "/dashboard/field/tambun",
     icon: Building2,
   },
 ];
@@ -80,7 +90,7 @@ export function PublicSidebar() {
             </CollapsibleTrigger>
 
             <CollapsibleContent className="mt-1 grid gap-1 pl-6">
-              {departments.map((item) => {
+              {fields.map((item) => {
                 const Icon = item.icon;
                 const isActive = pathname === item.href;
 

@@ -9,6 +9,7 @@ import {
   ResponsiveContainer,
   XAxis,
   YAxis,
+  ReferenceLine,
 } from "recharts";
 
 import {
@@ -55,13 +56,9 @@ function sortByDepartmentAndContract<
 
 function LegendItem({ color, label }: { color: string; label: string }) {
   return (
-    <div className="flex items-center gap-1">
-      <span
-        className="inline-block h-2 w-2 rounded-sm"
-        style={{ backgroundColor: color }}
-      />
-      <span>{label}</span>
-    </div>
+    <span style={{ color }} className="font-medium">
+      {label}
+    </span>
   );
 }
 
@@ -115,7 +112,7 @@ export function ReportAllContractFinancialChart({
           All Contract Financial Comparison
         </h3>
 
-        <div className="flex items-center gap-4 text-[11px] text-gray-700">
+        <div className="flex items-center gap-4 text-[11px]">
           <LegendItem color={CONTRACT_COLOR} label="Contract" />
           <LegendItem color={SPK_COLOR} label="SPK" />
           <LegendItem color={REALIZATION_COLOR} label="Realization" />
@@ -212,7 +209,7 @@ export function ReportAllContractTimelineChart({
           <BarChart
             data={chartData}
             layout="vertical"
-            margin={{ top: 8, right: 90, left: 8, bottom: 8 }}
+            margin={{ top: 20, right: 90, left: 8, bottom: 8 }}
           >
             <CartesianGrid strokeDasharray="3 3" horizontal={false} />
 
@@ -253,6 +250,17 @@ export function ReportAllContractTimelineChart({
                       {formatDate(value as Date | string | null)}
                     </text>
                   );
+                }}
+              />
+              <ReferenceLine
+                x={new Date().getTime()}
+                stroke="#ef4444"
+                strokeDasharray="4 4"
+                label={{
+                  value: "Today",
+                  position: "top",
+                  fill: "#ef4444",
+                  fontSize: 10,
                 }}
               />
 

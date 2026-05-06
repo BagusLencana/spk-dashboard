@@ -47,6 +47,7 @@ export async function createDepartment(
   if (authError) return authError;
 
   const name = String(formData.get("name") ?? "").trim();
+  const fieldArea = String(formData.get("fieldArea") ?? "OSF_ZONA_7");
 
   if (!name) {
     return {
@@ -74,6 +75,7 @@ export async function createDepartment(
       name,
       normalized,
       slug,
+      fieldArea,
     },
   });
 
@@ -92,6 +94,7 @@ export async function updateDepartment(
 
   const id = String(formData.get("id") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
+  const fieldArea = String(formData.get("fieldArea") ?? "OSF_ZONA_7");
 
   if (!id) {
     return {
@@ -139,6 +142,7 @@ export async function updateDepartment(
       name,
       normalized,
       slug,
+      fieldArea,
     },
   });
 

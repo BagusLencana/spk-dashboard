@@ -23,12 +23,18 @@ type ActionState = {
 type EditDepartmentDialogProps = {
   id: string;
   name: string;
+  fieldArea: string;
 };
 
-export function EditDepartmentDialog({ id, name }: EditDepartmentDialogProps) {
+export function EditDepartmentDialog({
+  id,
+  name,
+  fieldArea,
+}: EditDepartmentDialogProps) {
   const [open, setOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const [selectedField, setSelectedField] = useState(fieldArea);
 
   async function formAction(formData: FormData) {
     setIsPending(true);
@@ -54,6 +60,11 @@ export function EditDepartmentDialog({ id, name }: EditDepartmentDialogProps) {
       open={open}
       onOpenChange={(nextOpen) => {
         setOpen(nextOpen);
+
+        if (nextOpen) {
+          setSelectedField(fieldArea); // reset to current value when open
+        }
+
         if (!nextOpen) {
           formRef.current?.reset();
         }
@@ -69,8 +80,8 @@ export function EditDepartmentDialog({ id, name }: EditDepartmentDialogProps) {
         <DialogHeader>
           <DialogTitle>Edit Department</DialogTitle>
           <DialogDescription>
-            Update department name. The department URL slug will also be
-            updated.
+            Update department name and field area. The department URL slug will
+            also be updated.
           </DialogDescription>
         </DialogHeader>
 
@@ -90,6 +101,27 @@ export function EditDepartmentDialog({ id, name }: EditDepartmentDialogProps) {
               defaultValue={name}
               disabled={isPending}
             />
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor={`field-area-${id}`} className="text-sm font-medium">
+              Field / Area
+            </label>
+
+            <select
+              id={`field-area-${id}`}
+              name="fieldArea"
+              value={selectedField}
+              onChange={(e) => setSelectedField(e.target.value)}
+              disabled={isPending}
+              className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+            >
+              <option value="OSF_ZONA_7">OSF Zona 7</option>
+              <option value="FIELD_SUBANG">Field Subang</option>
+              <option value="FIELD_JATIBARANG">Field Jatibarang</option>
+              <option value="FIELD_OGT">Field OGT</option>
+              <option value="FIELD_TAMBUN">Field Tambun</option>
+            </select>
           </div>
 
           <DialogFooter>

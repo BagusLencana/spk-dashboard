@@ -28,6 +28,18 @@ function formatNumber(value: number) {
   return new Intl.NumberFormat("id-ID").format(value);
 }
 
+function LegendItem({ color, label }: { color: string; label: string }) {
+  return (
+    <div className="flex items-center gap-1">
+      <span
+        className="inline-block h-2 w-2 border border-gray-800"
+        style={{ backgroundColor: color }}
+      />
+      <span style={{ color }}>{label}</span>
+    </div>
+  );
+}
+
 export function ReportDashboardCharts({ data }: Props) {
   return (
     <div className="grid grid-cols-1 gap-4 print:break-inside-avoid">
@@ -38,15 +50,9 @@ export function ReportDashboardCharts({ data }: Props) {
         </h3>
 
         <div className="mb-2 flex items-center gap-4 text-[11px] text-gray-700">
-          <div className="flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-sm bg-blue-500" />
-            <span>Contracts</span>
-          </div>
+          <LegendItem color={CONTRACT_COLOR} label="Contract" />
 
-          <div className="flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-sm bg-green-500" />
-            <span>SPK</span>
-          </div>
+          <LegendItem color={SPK_COLOR} label="SPK" />
         </div>
 
         <div style={{ height: CHART_HEIGHT }}>
@@ -63,7 +69,7 @@ export function ReportDashboardCharts({ data }: Props) {
               <YAxis
                 type="category"
                 dataKey="name"
-                width={90}
+                width={70}
                 tick={{ fontSize: 10 }}
               />
 
@@ -96,20 +102,9 @@ export function ReportDashboardCharts({ data }: Props) {
         </h3>
 
         <div className="mb-2 flex items-center gap-4 text-[11px] text-gray-700">
-          <div className="flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-sm bg-indigo-400" />
-            <span>Contract</span>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-sm bg-green-500" />
-            <span>SPK</span>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-sm bg-amber-500" />
-            <span>Realization</span>
-          </div>
+          <LegendItem color={CONTRACT_COLOR} label="Contract" />
+          <LegendItem color={SPK_COLOR} label="SPK" />
+          <LegendItem color={REALIZATION_COLOR} label="Realization" />
         </div>
 
         <div style={{ height: CHART_HEIGHT }}>
@@ -121,12 +116,13 @@ export function ReportDashboardCharts({ data }: Props) {
                 type="number"
                 tickFormatter={formatCurrencyChart}
                 tick={{ fontSize: 10 }}
+                domain={[0, (dataMax: number) => dataMax * 1.15]}
               />
 
               <YAxis
                 type="category"
                 dataKey="name"
-                width={90}
+                width={70}
                 tick={{ fontSize: 10 }}
               />
 

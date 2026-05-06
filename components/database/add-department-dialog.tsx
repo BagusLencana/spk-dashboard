@@ -79,6 +79,25 @@ export function AddDepartmentDialog() {
               disabled={isPending}
             />
           </div>
+          <div className="space-y-2">
+            <label htmlFor="fieldArea" className="text-sm font-medium">
+              Field / Area
+            </label>
+
+            <select
+              id="fieldArea"
+              name="fieldArea"
+              defaultValue="OSF_ZONA_7"
+              disabled={isPending}
+              className="h-10 w-full border rounded-md bg-background px-3 text-sm"
+            >
+              <option value="OSF_ZONA_7">OSF Zona 7</option>
+              <option value="FIELD_SUBANG">Field Subang</option>
+              <option value="FIELD_JATIBARANG">Field Jatibarang</option>
+              <option value="FIELD_OGT">Field OGT</option>
+              <option value="FIELD_TAMBUN">Field Tambun</option>
+            </select>
+          </div>
 
           <DialogFooter>
             <Button

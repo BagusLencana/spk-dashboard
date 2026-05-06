@@ -6,7 +6,7 @@ export default function HomePage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/30 p-6">
       <div className="w-full max-w-2xl space-y-6 text-center">
-        <h1 className="text-4xl font-bold">SPK Monitoring Dashboard</h1>
+        <h1 className="text-4xl font-bold">Contract Monitoring Dashboard</h1>
 
         <p className="text-muted-foreground">
           Monitor contracts, SPK progress, and realization across departments.

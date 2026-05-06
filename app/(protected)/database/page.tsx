@@ -31,9 +31,14 @@ export default async function DatabasePage() {
 
   const { departments, errorMessage } = await prisma.department
     .findMany({
-      orderBy: {
-        name: "asc",
-      },
+      orderBy: [
+        {
+          fieldArea: "asc",
+        },
+        {
+          name: "asc",
+        },
+      ],
       include: {
         _count: {
           select: {
@@ -52,6 +57,22 @@ export default async function DatabasePage() {
       errorMessage: getDatabaseErrorMessage(error),
     }));
 
+  function formatFieldArea(fieldArea: string) {
+    switch (fieldArea) {
+      case "OSF_ZONA_7":
+        return "OSF Zona 7";
+      case "FIELD_SUBANG":
+        return "Field Subang";
+      case "FIELD_JATIBARANG":
+        return "Field Jatibarang";
+      case "FIELD_OGT":
+        return "Field OGT";
+      case "FIELD_TAMBUN":
+        return "Field Tambun";
+      default:
+        return fieldArea;
+    }
+  }
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
@@ -74,6 +95,7 @@ export default async function DatabasePage() {
           <Table>
             <TableHeader className="bg-muted/40">
               <TableRow className="hover:bg-muted/40">
+                <TableHead>Field / Area</TableHead>
                 <TableHead>Department</TableHead>
                 <TableHead className="text-center">Contracts</TableHead>
                 <TableHead className="text-center">SPK</TableHead>
@@ -85,7 +107,7 @@ export default async function DatabasePage() {
               {errorMessage ? (
                 <TableRow>
                   <TableCell
-                    colSpan={4}
+                    colSpan={5}
                     className="h-24 text-center text-muted-foreground"
                   >
                     {errorMessage}
@@ -94,7 +116,7 @@ export default async function DatabasePage() {
               ) : departments.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={4}
+                    colSpan={5}
                     className="h-24 text-center text-muted-foreground"
                   >
                     No departments found.
@@ -111,6 +133,11 @@ export default async function DatabasePage() {
                       key={department.id}
                       className="transition-colors hover:bg-muted/30"
                     >
+                      <TableCell>
+                        <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-xs">
+                          {formatFieldArea(department.fieldArea)}
+                        </span>
+                      </TableCell>
                       <TableCell className="font-medium">
                         {department.name}
                       </TableCell>
@@ -134,6 +161,7 @@ export default async function DatabasePage() {
                           <EditDepartmentDialog
                             id={department.id}
                             name={department.name}
+                            fieldArea={department.fieldArea}
                           />
 
                           <DeleteDepartmentDialog

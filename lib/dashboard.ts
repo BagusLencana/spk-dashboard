@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
+import { FieldArea } from "@prisma/client";
 
 export type DashboardOverview = {
   totalDepartments: number;
@@ -732,4 +733,154 @@ export async function getDepartmentSpkAttentionTableData(
     if (diff !== 0) return diff;
     return b.progressSpk - a.progressSpk;
   });
+}
+type FieldAreaValue =
+  | "OSF_ZONA_7"
+  | "FIELD_SUBANG"
+  | "FIELD_JATIBARANG"
+  | "FIELD_OGT"
+  | "FIELD_TAMBUN";
+
+export async function getFieldDashboardOverview(
+  fieldArea: FieldAreaValue,
+): Promise<DashboardOverview> {
+  const departments = await prisma.department.findMany({
+    where: { fieldArea },
+    include: {
+      contracts: {
+        include: {
+          spks: {
+            select: {
+              id: true,
+              statusSpk: true,
+              nilaiSpk: true,
+              realisasiAktual: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  let totalContracts = 0;
+  let totalSpk = 0;
+  let totalContractValue = 0;
+  let totalSpkValue = 0;
+  let totalRealization = 0;
+
+  for (const department of departments) {
+    totalContracts += department.contracts.length;
+
+    for (const contract of department.contracts) {
+      totalContractValue += toNumber(contract.contractValue);
+
+      for (const spk of contract.spks) {
+        if (isCancelledSpk(spk.statusSpk)) continue;
+
+        totalSpk += 1;
+        totalSpkValue += toNumber(spk.nilaiSpk);
+        totalRealization += toNumber(spk.realisasiAktual);
+      }
+    }
+  }
+
+  return {
+    totalDepartments: departments.length,
+    totalContracts,
+    totalSpk,
+    totalContractValue,
+    totalSpkValue,
+    totalRealization,
+    contractRealizationPercent:
+      totalContractValue > 0
+        ? (totalRealization / totalContractValue) * 100
+        : 0,
+    spkRealizationPercent:
+      totalSpkValue > 0 ? (totalRealization / totalSpkValue) * 100 : 0,
+    spkToContractPercent:
+      totalContractValue > 0 ? (totalSpkValue / totalContractValue) * 100 : 0,
+    remainingContractAllocation: totalContractValue - totalSpkValue,
+  };
+}
+
+export async function getFieldDepartmentDashboardSummaries(
+  fieldArea: FieldAreaValue,
+): Promise<DepartmentDashboardSummary[]> {
+  const departments = await prisma.department.findMany({
+    where: { fieldArea },
+    orderBy: { name: "asc" },
+    include: {
+      contracts: {
+        include: {
+          spks: {
+            select: {
+              id: true,
+              statusSpk: true,
+              selesaiTarget: true,
+              selesaiActual: true,
+              nilaiSpk: true,
+              realisasiAktual: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  return departments.map((department) => {
+    let totalSpk = 0;
+    let onTimeSpk = 0;
+    let delayedSpk = 0;
+    let completedSpk = 0;
+    let totalContractValue = 0;
+    let totalSpkValue = 0;
+    let totalRealization = 0;
+
+    for (const contract of department.contracts) {
+      totalContractValue += toNumber(contract.contractValue);
+
+      for (const spk of contract.spks) {
+        if (isCancelledSpk(spk.statusSpk)) continue;
+
+        totalSpk += 1;
+        totalSpkValue += toNumber(spk.nilaiSpk);
+        totalRealization += toNumber(spk.realisasiAktual);
+
+        const status = getSpkMonitoringStatus(spk);
+
+        if (status === "COMPLETED") completedSpk += 1;
+        else if (status === "DELAYED") delayedSpk += 1;
+        else if (status === "ON_TIME") onTimeSpk += 1;
+      }
+    }
+
+    return {
+      id: department.id,
+      name: department.name,
+      slug: department.slug,
+      totalContracts: department.contracts.length,
+      totalSpk,
+      onTimeSpk,
+      delayedSpk,
+      completedSpk,
+      totalContractValue,
+      totalSpkValue,
+      totalRealization,
+    };
+  });
+}
+
+export async function getFieldDepartmentComparisonData(
+  fieldArea: FieldAreaValue,
+): Promise<DepartmentComparisonItem[]> {
+  const summaries = await getFieldDepartmentDashboardSummaries(fieldArea);
+
+  return summaries.map((item) => ({
+    name: item.name,
+    totalContracts: item.totalContracts,
+    totalSpk: item.totalSpk,
+    totalContractValue: item.totalContractValue,
+    totalSpkValue: item.totalSpkValue,
+    totalRealization: item.totalRealization,
+  }));
 }
