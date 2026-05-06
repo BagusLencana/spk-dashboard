@@ -1,7 +1,23 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
+
+async function requireAdmin() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return { error: "Unauthorized. Please login first." };
+  }
+
+  if (user.role !== "ADMIN" && user.role !== "SUPERADMIN") {
+    return { error: "Forbidden. You do not have permission." };
+  }
+
+  return null;
+}
 
 function normalizeDepartmentName(name: string) {
   return name.trim().toLowerCase().replace(/\s+/g, " ");
@@ -16,6 +32,9 @@ function slugifyDepartment(name: string) {
 }
 
 export async function createDepartment(formData: FormData) {
+  const authError = await requireAdmin();
+  if (authError) return authError;
+
   const name = String(formData.get("name") ?? "").trim();
 
   if (!name) {
@@ -49,6 +68,9 @@ export async function createDepartment(formData: FormData) {
 }
 
 export async function updateDepartment(formData: FormData) {
+  const authError = await requireAdmin();
+  if (authError) return authError;
+
   const id = String(formData.get("id") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
 
@@ -101,7 +123,10 @@ export async function updateDepartment(formData: FormData) {
 }
 
 export async function deleteDepartment(formData: FormData) {
-  const id = String(formData.get("id") ?? "");
+  const authError = await requireAdmin();
+  if (authError) return authError;
+
+  const id = String(formData.get("id") ?? "").trim();
 
   if (!id) {
     return { error: "Department id is required." };

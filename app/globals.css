@@ -104,7 +104,18 @@
   --input: oklch(0.32 0.015 110);
   --ring: oklch(0.68 0.09 115);
 }
-
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  .print\:break-before-page {
+    break-before: page;
+  }
+  .recharts-wrapper {
+    break-inside: avoid;
+  }
+}
 @layer base {
   * {
     @apply border-border outline-ring/50;

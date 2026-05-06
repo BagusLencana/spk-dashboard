@@ -288,7 +288,7 @@ export function DepartmentComparisonCharts({
   const TRACK_COLOR = isDark ? "#374151" : "#e5e7eb";
 
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
+    <div className="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-4">
       <Card className="border-border/60 shadow-sm">
         <CardHeader>
           <CardTitle>Operational Distribution by Department</CardTitle>

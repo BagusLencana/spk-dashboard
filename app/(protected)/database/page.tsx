@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
 import { getDatabaseErrorMessage } from "@/lib/database-error";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +19,16 @@ import { EditDepartmentDialog } from "@/components/database/edit-department-dial
 import { DeleteDepartmentDialog } from "@/components/database/delete-department-dialog";
 
 export default async function DatabasePage() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  if (user.role !== "ADMIN" && user.role !== "SUPERADMIN") {
+    redirect("/dashboard");
+  }
+
   const { departments, errorMessage } = await prisma.department
     .findMany({
       orderBy: {
