@@ -15,6 +15,8 @@ import {
 import { ReportDashboardCharts } from "@/components/report/report-dashboard-charts";
 import { getDepartmentSpkAttentionTableData } from "@/lib/dashboard";
 
+export const dynamic = "force-dynamic";
+
 const fieldMap = {
   osf: {
     label: "OSF Zona 7",

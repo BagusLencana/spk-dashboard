@@ -13,6 +13,8 @@ import {
 
 import { ReportDashboardCharts } from "@/components/report/report-dashboard-charts";
 
+export const dynamic = "force-dynamic";
+
 function formatCurrency(value: number | null | undefined) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
