@@ -130,9 +130,9 @@ export default async function DepartmentContractsPage({ params }: PageProps) {
               No contracts found for this department.
             </div>
           ) : (
-            <div className="w-full overflow-x-auto rounded-md border">
+            <div className="max-h-[70vh] w-full overflow-auto rounded-md border">
               <Table className="min-w-[1250px]">
-                <TableHeader className="sticky top-16 z-30 bg-muted/40 shadow-sm">
+                <TableHeader className="sticky top-0 z-30 bg-muted/40 shadow-sm">
                   <TableRow>
                     <TableHead className="sticky left-0 z-40 w-[60px] bg-muted/40">
                       No

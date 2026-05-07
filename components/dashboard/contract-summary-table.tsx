@@ -52,9 +52,9 @@ export function ContractSummaryTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-md border">
+    <div className="max-h-[70vh] overflow-auto rounded-md border">
       <Table className="min-w-[1250px]">
-        <TableHeader className="sticky top-16 z-30 bg-card shadow-sm">
+        <TableHeader className="sticky top-0 z-30 bg-card shadow-sm">
           <TableRow>
             <TableHead className="sticky left-0 z-40 min-w-[150px] bg-card shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
               Contract No
