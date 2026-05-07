@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LayoutDashboard, Database, Users, FileText } from "lucide-react";
+import { LayoutDashboard, Database, Users, FileText, History } from "lucide-react";
 import { SidebarLink } from "@/components/app-shell/sidebar-link";
 
 export async function Sidebar() {
@@ -13,7 +13,7 @@ export async function Sidebar() {
 
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold leading-none">
-              SPK Dashboard
+              Contract Dashboard
             </p>
             <p className="mt-1 truncate text-xs text-muted-foreground">
               Monitoring System
@@ -72,6 +72,10 @@ export async function Sidebar() {
 
           <SidebarLink href="/users" icon={<Users className="h-4 w-4" />}>
             Users
+          </SidebarLink>
+
+          <SidebarLink href="/logs" icon={<History className="h-4 w-4" />}>
+            Logs
           </SidebarLink>
         </div>
       </div>

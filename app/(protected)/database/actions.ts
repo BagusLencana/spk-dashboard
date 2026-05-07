@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { FieldArea } from "@prisma/client";
+import { logAuditEvent } from "@/lib/audit-log";
 
 type ActionResult = {
   error?: string;
@@ -55,6 +56,7 @@ export async function createDepartment(
 ): Promise<ActionResult> {
   const authError = await requireAdmin();
   if (authError) return authError;
+  const currentUser = await getCurrentUser();
 
   const name = String(formData.get("name") ?? "").trim();
   const fieldArea = getFieldArea(formData.get("fieldArea"));
@@ -80,7 +82,7 @@ export async function createDepartment(
     };
   }
 
-  await prisma.department.create({
+  const department = await prisma.department.create({
     data: {
       name,
       normalized,
@@ -89,7 +91,18 @@ export async function createDepartment(
     },
   });
 
+  await logAuditEvent({
+    action: "CREATE",
+    entityType: "Department",
+    entityId: department.id,
+    entityLabel: department.name,
+    description: `${currentUser?.name ?? currentUser?.email ?? "Unknown user"} added department ${department.name}`,
+    href: `/database/${department.slug}`,
+    actor: currentUser,
+  });
+
   revalidatePath("/database");
+  revalidatePath("/logs");
 
   return {
     success: "Department created successfully.",
@@ -101,6 +114,7 @@ export async function updateDepartment(
 ): Promise<ActionResult> {
   const authError = await requireAdmin();
   if (authError) return authError;
+  const currentUser = await getCurrentUser();
 
   const id = String(formData.get("id") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
@@ -146,7 +160,7 @@ export async function updateDepartment(
     };
   }
 
-  await prisma.department.update({
+  const updatedDepartment = await prisma.department.update({
     where: { id },
     data: {
       name,
@@ -156,9 +170,20 @@ export async function updateDepartment(
     },
   });
 
+  await logAuditEvent({
+    action: "UPDATE",
+    entityType: "Department",
+    entityId: updatedDepartment.id,
+    entityLabel: updatedDepartment.name,
+    description: `${currentUser?.name ?? currentUser?.email ?? "Unknown user"} edited department ${department.name}`,
+    href: `/database/${updatedDepartment.slug}`,
+    actor: currentUser,
+  });
+
   revalidatePath("/database");
   revalidatePath(`/database/${department.slug}`);
   revalidatePath(`/database/${slug}`);
+  revalidatePath("/logs");
 
   return {
     success: "Department updated successfully.",
@@ -170,6 +195,7 @@ export async function deleteDepartment(
 ): Promise<ActionResult> {
   const authError = await requireAdmin();
   if (authError) return authError;
+  const currentUser = await getCurrentUser();
 
   const id = String(formData.get("id") ?? "").trim();
 
@@ -207,7 +233,18 @@ export async function deleteDepartment(
     where: { id },
   });
 
+  await logAuditEvent({
+    action: "DELETE",
+    entityType: "Department",
+    entityId: department.id,
+    entityLabel: department.name,
+    description: `${currentUser?.name ?? currentUser?.email ?? "Unknown user"} deleted department ${department.name}`,
+    href: null,
+    actor: currentUser,
+  });
+
   revalidatePath("/database");
+  revalidatePath("/logs");
 
   return {
     success: "Department deleted successfully.",

@@ -58,12 +58,8 @@ export default async function FieldDashboardPage({ params }: PageProps) {
     <div className="space-y-6">
       <section className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="space-y-2">
-          <p className="text-sm font-medium text-muted-foreground">
-            Field Dashboard
-          </p>
-
           <h1 className="text-3xl font-bold tracking-tight">
-            {selectedField.label} Monitoring Dashboard
+            Contract Monitoring Dashboard {selectedField.label}
           </h1>
 
           <p className="text-sm text-muted-foreground">

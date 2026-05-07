@@ -42,7 +42,7 @@ function getIssueClasses(issue: SpkAttentionTableItem["issue"]) {
     return "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400";
   }
 
-  if (issue === "Over Budget") {
+  if (issue === "Exceeded Budget") {
     return "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400";
   }
 

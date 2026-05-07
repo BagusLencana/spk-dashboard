@@ -60,6 +60,18 @@ function formatPercent(value: number | null | undefined) {
   return `${value.toFixed(1)}%`;
 }
 
+function getIssueClasses(issue: string) {
+  if (issue === "Delayed") {
+    return "bg-red-100 text-red-700";
+  }
+
+  if (issue === "Exceeded Budget") {
+    return "bg-rose-100 text-rose-700";
+  }
+
+  return "bg-orange-100 text-orange-700";
+}
+
 export default async function FieldReportPage({ params }: PageProps) {
   const { field } = await params;
   const selectedField = fieldMap[field as keyof typeof fieldMap];
@@ -356,7 +368,6 @@ export default async function FieldReportPage({ params }: PageProps) {
                   <tr className="bg-gray-100">
                     <th className="border p-2 text-left">SPK No</th>
                     <th className="border p-2 text-left">Title</th>
-                    <th className="border p-2 text-right">Status</th>
                     <th className="border p-2 text-right">Issue</th>
                   </tr>
                 </thead>
@@ -366,8 +377,15 @@ export default async function FieldReportPage({ params }: PageProps) {
                     <tr key={spk.spkId}>
                       <td className="border p-2">{spk.noSpk}</td>
                       <td className="border p-2">{spk.judulSpk}</td>
-                      <td className="border p-2 text-right">{spk.status}</td>
-                      <td className="border p-2 text-right">{spk.issue}</td>
+                      <td className="border p-2 text-right">
+                        <span
+                          className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${getIssueClasses(
+                            spk.issue,
+                          )}`}
+                        >
+                          {spk.issue}
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

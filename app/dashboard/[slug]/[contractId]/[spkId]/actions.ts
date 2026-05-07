@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit-log";
 
 type ActionState = {
   success: boolean;
@@ -98,7 +99,7 @@ export async function createSpkUpdateAction(
   }
 
   try {
-    await prisma.sPKUpdate.create({
+    const spkUpdate = await prisma.sPKUpdate.create({
       data: {
         spkId,
         title,
@@ -122,9 +123,27 @@ export async function createSpkUpdateAction(
         updatedById: user.id,
         updatedByName: user.name ?? user.email,
       },
+      include: {
+        spk: {
+          select: {
+            noSpk: true,
+          },
+        },
+      },
+    });
+
+    await logAuditEvent({
+      action: "CREATE",
+      entityType: "SPK Update",
+      entityId: spkUpdate.id,
+      entityLabel: spkUpdate.title,
+      description: `${user.name ?? user.email} added SPK update "${spkUpdate.title}" for SPK ${spkUpdate.spk.noSpk}`,
+      href: `/dashboard/${slug}/${contractId}/${spkId}`,
+      actor: user,
     });
 
     revalidatePath(`/dashboard/${slug}/${contractId}/${spkId}`);
+    revalidatePath("/logs");
 
     return {
       success: true,
@@ -213,7 +232,7 @@ export async function updateSpkUpdateAction(
   }
 
   try {
-    await prisma.sPKUpdate.update({
+    const spkUpdate = await prisma.sPKUpdate.update({
       where: { id: updateId },
       data: {
         title,
@@ -235,9 +254,27 @@ export async function updateSpkUpdateAction(
         updatedById: user.id,
         updatedByName: user.name ?? user.email,
       },
+      include: {
+        spk: {
+          select: {
+            noSpk: true,
+          },
+        },
+      },
+    });
+
+    await logAuditEvent({
+      action: "UPDATE",
+      entityType: "SPK Update",
+      entityId: spkUpdate.id,
+      entityLabel: spkUpdate.title,
+      description: `${user.name ?? user.email} edited SPK update "${spkUpdate.title}" for SPK ${spkUpdate.spk.noSpk}`,
+      href: `/dashboard/${slug}/${contractId}/${spkId}`,
+      actor: user,
     });
 
     revalidatePath(`/dashboard/${slug}/${contractId}/${spkId}`);
+    revalidatePath("/logs");
 
     return {
       success: true,
@@ -279,11 +316,40 @@ export async function deleteSpkUpdateAction(
   }
 
   try {
+    const spkUpdate = await prisma.sPKUpdate.findUnique({
+      where: { id: updateId },
+      include: {
+        spk: {
+          select: {
+            noSpk: true,
+          },
+        },
+      },
+    });
+
+    if (!spkUpdate) {
+      return {
+        success: false,
+        error: "SPK update not found.",
+      };
+    }
+
     await prisma.sPKUpdate.delete({
       where: { id: updateId },
     });
 
+    await logAuditEvent({
+      action: "DELETE",
+      entityType: "SPK Update",
+      entityId: spkUpdate.id,
+      entityLabel: spkUpdate.title,
+      description: `${user.name ?? user.email} deleted SPK update "${spkUpdate.title}" for SPK ${spkUpdate.spk.noSpk}`,
+      href: `/dashboard/${slug}/${contractId}/${spkId}`,
+      actor: user,
+    });
+
     revalidatePath(`/dashboard/${slug}/${contractId}/${spkId}`);
+    revalidatePath("/logs");
 
     return {
       success: true,

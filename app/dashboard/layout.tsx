@@ -17,7 +17,7 @@ export default async function ProtectedLayout({
         <div className="flex min-w-0 flex-1 flex-col">
           <DashboardHeader
             title="Dashboard"
-            subtitle="Public overview of SPK progress"
+            subtitle="Public overview of Contract and SPK progress"
             user={user}
           />
 

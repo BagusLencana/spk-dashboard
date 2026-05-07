@@ -22,7 +22,7 @@ type PageProps = {
   }>;
 };
 
-type SpkIssue = "Delayed" | "Over Budget" | "Near Budget Limit";
+type SpkIssue = "Delayed" | "Exceeded Budget";
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat("id-ID", {
@@ -93,10 +93,8 @@ function getIssueBadgeClass(issue: SpkIssue) {
   switch (issue) {
     case "Delayed":
       return "border-red-200 bg-red-100 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400";
-    case "Over Budget":
+    case "Exceeded Budget":
       return "border-rose-200 bg-rose-100 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-400";
-    case "Near Budget Limit":
-      return "border-yellow-200 bg-yellow-100 text-yellow-700 dark:border-yellow-900 dark:bg-yellow-950/40 dark:text-yellow-400";
     default:
       return "";
   }
@@ -201,9 +199,7 @@ function getSpkIssues(spk: {
   }
 
   if (spk.totalRealization > spk.nilaiSpk) {
-    issues.push("Over Budget");
-  } else if (spk.totalRealization >= spk.nilaiSpk * 0.9) {
-    issues.push("Near Budget Limit");
+    issues.push("Exceeded Budget");
   }
 
   return issues;

@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { SPKStatus } from "@prisma/client";
+import { getCurrentUser } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit-log";
 
 type ActionState = {
   success: boolean;
@@ -24,6 +26,7 @@ export async function createSpkAction(
   formData: FormData,
 ): Promise<ActionState> {
   try {
+    const currentUser = await getCurrentUser();
     const noSpk = String(formData.get("noSpk") || "").trim();
     const judulSpk = String(formData.get("judulSpk") || "").trim();
     const departmentId = String(formData.get("departmentId") || "").trim();
@@ -80,7 +83,7 @@ export async function createSpkAction(
       ? (statusSpkRaw as SPKStatus)
       : SPKStatus.IN_PROGRESS;
 
-    await prisma.sPK.create({
+    const spk = await prisma.sPK.create({
       data: {
         noSpk,
         judulSpk,
@@ -97,10 +100,25 @@ export async function createSpkAction(
         area,
         statusSpk,
         progressSpk: Number.isNaN(progressSpk) ? 0 : progressSpk,
+        createdById: currentUser?.id ?? null,
+        createdByName: currentUser?.name ?? currentUser?.email ?? null,
+        updatedById: currentUser?.id ?? null,
+        updatedByName: currentUser?.name ?? currentUser?.email ?? null,
       },
     });
 
+    await logAuditEvent({
+      action: "CREATE",
+      entityType: "SPK",
+      entityId: spk.id,
+      entityLabel: spk.noSpk,
+      description: `${currentUser?.name ?? currentUser?.email ?? "Unknown user"} added SPK ${spk.noSpk}`,
+      href: `/database/${departmentSlug}/${contractId}`,
+      actor: currentUser,
+    });
+
     revalidatePath(`/database/${departmentSlug}/${contractId}`);
+    revalidatePath("/logs");
 
     return {
       success: true,
@@ -121,6 +139,7 @@ export async function updateSpkAction(
   formData: FormData,
 ): Promise<ActionState> {
   try {
+    const currentUser = await getCurrentUser();
     const spkId = String(formData.get("spkId") || "").trim();
     const noSpk = String(formData.get("noSpk") || "").trim();
     const judulSpk = String(formData.get("judulSpk") || "").trim();
@@ -171,7 +190,7 @@ export async function updateSpkAction(
       ? (statusSpkRaw as SPKStatus)
       : SPKStatus.IN_PROGRESS;
 
-    await prisma.sPK.update({
+    const spk = await prisma.sPK.update({
       where: { id: spkId },
       data: {
         noSpk,
@@ -187,10 +206,23 @@ export async function updateSpkAction(
         area,
         statusSpk,
         progressSpk: Number.isNaN(progressSpk) ? 0 : progressSpk,
+        updatedById: currentUser?.id ?? null,
+        updatedByName: currentUser?.name ?? currentUser?.email ?? null,
       },
     });
 
+    await logAuditEvent({
+      action: "UPDATE",
+      entityType: "SPK",
+      entityId: spk.id,
+      entityLabel: spk.noSpk,
+      description: `${currentUser?.name ?? currentUser?.email ?? "Unknown user"} edited SPK ${spk.noSpk}`,
+      href: `/database/${departmentSlug}/${contractId}`,
+      actor: currentUser,
+    });
+
     revalidatePath(`/database/${departmentSlug}/${contractId}`);
+    revalidatePath("/logs");
 
     return {
       success: true,
@@ -211,6 +243,7 @@ export async function deleteSpkAction(
   formData: FormData,
 ): Promise<ActionState> {
   try {
+    const currentUser = await getCurrentUser();
     const spkId = String(formData.get("spkId") || "").trim();
     const departmentSlug = String(formData.get("departmentSlug") || "").trim();
     const contractId = String(formData.get("contractId") || "").trim();
@@ -222,11 +255,34 @@ export async function deleteSpkAction(
       };
     }
 
+    const spk = await prisma.sPK.findUnique({
+      where: { id: spkId },
+      select: { id: true, noSpk: true },
+    });
+
+    if (!spk) {
+      return {
+        success: false,
+        message: "SPK not found.",
+      };
+    }
+
     await prisma.sPK.delete({
       where: { id: spkId },
     });
 
+    await logAuditEvent({
+      action: "DELETE",
+      entityType: "SPK",
+      entityId: spk.id,
+      entityLabel: spk.noSpk,
+      description: `${currentUser?.name ?? currentUser?.email ?? "Unknown user"} deleted SPK ${spk.noSpk}`,
+      href: null,
+      actor: currentUser,
+    });
+
     revalidatePath(`/database/${departmentSlug}/${contractId}`);
+    revalidatePath("/logs");
 
     return {
       success: true,

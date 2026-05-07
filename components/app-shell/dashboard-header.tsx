@@ -7,6 +7,7 @@ import {
   ChevronDown,
   Database,
   FileText,
+  History,
   LayoutDashboard,
   LogIn,
   Menu,
@@ -57,6 +58,7 @@ export function DashboardHeader({
   const databaseActive =
     pathname === "/database" || pathname.startsWith("/database/");
   const usersActive = pathname === "/users" || pathname.startsWith("/users/");
+  const logsActive = pathname === "/logs" || pathname.startsWith("/logs/");
   const spkActive = pathname === "/spk" || pathname.startsWith("/spk/");
 
   return (
@@ -86,7 +88,7 @@ export function DashboardHeader({
 
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold leading-none">
-                          SPK Dashboard
+                          Contract Dashboard
                         </p>
                         <p className="mt-1 truncate text-xs text-muted-foreground">
                           Monitoring System
@@ -182,6 +184,20 @@ export function DashboardHeader({
                         >
                           <Users className="h-4 w-4 shrink-0" />
                           <span>Users</span>
+                        </Link>
+
+                        <Link
+                          href="/logs"
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all hover:bg-muted",
+                            logsActive
+                              ? "bg-muted font-medium text-foreground"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <History className="h-4 w-4 shrink-0" />
+                          <span>Logs</span>
                         </Link>
                       </>
                     )}

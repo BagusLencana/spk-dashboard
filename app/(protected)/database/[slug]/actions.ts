@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getDatabaseErrorMessage } from "@/lib/database-error";
 import { getCurrentUser } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit-log";
 
 type ContractActionState = {
   success: boolean;
@@ -84,7 +85,7 @@ export async function createContractAction(
       contractValue = parsedValue;
     }
 
-    await prisma.contract.create({
+    const contract = await prisma.contract.create({
       data: {
         departmentId,
         contractNo,
@@ -102,8 +103,19 @@ export async function createContractAction(
       },
     });
 
+    await logAuditEvent({
+      action: "CREATE",
+      entityType: "Contract",
+      entityId: contract.id,
+      entityLabel: contract.contractNo,
+      description: `${currentUser?.name ?? currentUser?.email ?? "Unknown user"} added contract ${contract.contractNo}`,
+      href: `/database/${departmentSlug}/${contract.id}`,
+      actor: currentUser,
+    });
+
     revalidatePath("/database");
     revalidatePath(`/database/${departmentSlug}`);
+    revalidatePath("/logs");
 
     return {
       success: true,
@@ -190,7 +202,7 @@ export async function updateContractAction(
       contractValue = parsedValue;
     }
 
-    await prisma.contract.update({
+    const contract = await prisma.contract.update({
       where: { id: contractId },
       data: {
         contractNo,
@@ -206,8 +218,19 @@ export async function updateContractAction(
       },
     });
 
+    await logAuditEvent({
+      action: "UPDATE",
+      entityType: "Contract",
+      entityId: contract.id,
+      entityLabel: contract.contractNo,
+      description: `${currentUser?.name ?? currentUser?.email ?? "Unknown user"} edited contract ${contract.contractNo}`,
+      href: `/database/${departmentSlug}/${contract.id}`,
+      actor: currentUser,
+    });
+
     revalidatePath("/database");
     revalidatePath(`/database/${departmentSlug}`);
+    revalidatePath("/logs");
 
     return {
       success: true,
@@ -226,6 +249,7 @@ export async function deleteContractAction(
   formData: FormData,
 ): Promise<ContractActionState> {
   try {
+    const currentUser = await getCurrentUser();
     const contractId = String(formData.get("contractId") ?? "").trim();
     const departmentSlug = String(formData.get("departmentSlug") ?? "").trim();
 
@@ -263,8 +287,19 @@ export async function deleteContractAction(
       where: { id: contractId },
     });
 
+    await logAuditEvent({
+      action: "DELETE",
+      entityType: "Contract",
+      entityId: contract.id,
+      entityLabel: contract.contractNo,
+      description: `${currentUser?.name ?? currentUser?.email ?? "Unknown user"} deleted contract ${contract.contractNo}`,
+      href: null,
+      actor: currentUser,
+    });
+
     revalidatePath("/database");
     revalidatePath(`/database/${departmentSlug}`);
+    revalidatePath("/logs");
 
     return {
       success: true,

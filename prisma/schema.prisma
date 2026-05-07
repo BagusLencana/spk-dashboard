@@ -21,6 +21,28 @@ model User {
   updatedSpks       SPK[]       @relation("SpkUpdatedBy")
   createdSpkUpdates SPKUpdate[] @relation("SpkUpdateCreatedBy")
   updatedSpkUpdates SPKUpdate[] @relation("SpkUpdateUpdatedBy")
+  auditLogs         AuditLog[]  @relation("AuditLogActor")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  action      String
+  entityType  String
+  entityId    String?
+  entityLabel String
+  description String
+  href        String?
+  actorId     String?
+  actorName   String?
+  actorEmail  String?
+  actorRole   UserRole?
+  createdAt   DateTime @default(now())
+  actor       User?    @relation("AuditLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([actorId])
+  @@index([entityType])
+  @@index([action])
 }
 
 model Department {

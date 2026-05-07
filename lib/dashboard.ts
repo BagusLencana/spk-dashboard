@@ -19,6 +19,7 @@ export type DepartmentDashboardSummary = {
   id: string;
   name: string;
   slug: string;
+  fieldArea: FieldArea;
   totalContracts: number;
   totalSpk: number;
   onTimeSpk: number;
@@ -31,6 +32,7 @@ export type DepartmentDashboardSummary = {
 
 export type DepartmentComparisonItem = {
   name: string;
+  fieldArea: FieldArea;
   totalContracts: number;
   totalSpk: number;
   totalContractValue: number;
@@ -112,7 +114,7 @@ export type SpkAttentionTableItem = {
   totalRealization: number;
   targetDate: Date | null;
   remainingValue: number;
-  issue: "Delayed" | "Low Realization" | "Over Budget" | "Near Budget Limit";
+  issue: "Delayed" | "Low Realization" | "Exceeded Budget";
 };
 
 function toNumber(value: unknown): number {
@@ -299,6 +301,7 @@ export async function getDepartmentDashboardSummaries(): Promise<
       id: department.id,
       name: department.name,
       slug: department.slug,
+      fieldArea: department.fieldArea,
       totalContracts: department.contracts.length,
       totalSpk,
       onTimeSpk,
@@ -352,6 +355,7 @@ export async function getDepartmentComparisonData(): Promise<
 
     return {
       name: dept.name,
+      fieldArea: dept.fieldArea,
       totalContracts: dept.contracts.length,
       totalSpk,
       totalContractValue,
@@ -696,9 +700,7 @@ export async function getDepartmentSpkAttentionTableData(
       if (status === "DELAYED") {
         issue = "Delayed";
       } else if (totalRealization > nilaiSpk) {
-        issue = "Over Budget";
-      } else if (totalRealization >= nilaiSpk * 0.9) {
-        issue = "Near Budget Limit";
+        issue = "Exceeded Budget";
       } else if (totalRealization === 0) {
         issue = "Low Realization";
       }
@@ -726,8 +728,7 @@ export async function getDepartmentSpkAttentionTableData(
 
   const issuePriority: Record<SpkAttentionTableItem["issue"], number> = {
     Delayed: 4,
-    "Over Budget": 3,
-    "Near Budget Limit": 2,
+    "Exceeded Budget": 3,
     "Low Realization": 1,
   };
 
@@ -860,6 +861,7 @@ export async function getFieldDepartmentDashboardSummaries(
     return {
       id: department.id,
       name: department.name,
+      fieldArea: department.fieldArea,
       slug: department.slug,
       totalContracts: department.contracts.length,
       totalSpk,
@@ -880,6 +882,7 @@ export async function getFieldDepartmentComparisonData(
 
   return summaries.map((item) => ({
     name: item.name,
+    fieldArea: item.fieldArea,
     totalContracts: item.totalContracts,
     totalSpk: item.totalSpk,
     totalContractValue: item.totalContractValue,
