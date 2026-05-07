@@ -79,7 +79,9 @@ export function SpkAttentionTable({ data }: SpkAttentionTableProps) {
             <TableHead className="text-right">Remaining</TableHead>
             <TableHead>Target Date</TableHead>
             <TableHead>Issue</TableHead>
-            <TableHead className="text-right">View</TableHead>
+            <TableHead className="sticky right-0 z-20 min-w-[110px] bg-card text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+              View
+            </TableHead>
           </TableRow>
         </TableHeader>
 
@@ -141,7 +143,7 @@ export function SpkAttentionTable({ data }: SpkAttentionTableProps) {
                 </span>
               </TableCell>
 
-              <TableCell className="text-right">
+              <TableCell className="sticky right-0 z-10 bg-card text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                 <Button asChild variant="outline" size="sm">
                   <Link
                     href={`/dashboard/${item.departmentSlug}/${item.contractId}/${item.spkId}`}

@@ -490,7 +490,9 @@ export default async function ContractDashboardDetailPage({
                     <TableHead className="text-right">Remaining</TableHead>
                     <TableHead className="text-right">Mulai</TableHead>
                     <TableHead className="text-right">Target</TableHead>
-                    <TableHead className="text-center">Detail</TableHead>
+                    <TableHead className="sticky right-0 z-20 min-w-[130px] bg-card text-center shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                      Detail
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
 
@@ -552,7 +554,7 @@ export default async function ContractDashboardDetailPage({
                           {formatDate(spk.selesaiTarget)}
                         </TableCell>
 
-                        <TableCell className="text-center">
+                        <TableCell className="sticky right-0 z-10 bg-card text-center shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                           <Link
                             href={`/dashboard/${slug}/${contract.id}/${spk.id}`}
                             className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-md border px-3 text-sm font-medium transition-colors hover:bg-muted"

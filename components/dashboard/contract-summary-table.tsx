@@ -53,7 +53,7 @@ export function ContractSummaryTable({
 
   return (
     <div className="overflow-x-auto rounded-md border">
-      <Table>
+      <Table className="min-w-[1250px]">
         <TableHeader>
           <TableRow>
             <TableHead>Contract No</TableHead>
@@ -66,7 +66,9 @@ export function ContractSummaryTable({
             <TableHead className="text-right">Realization %</TableHead>
             <TableHead className="text-right">Remaining</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className="text-center">Action</TableHead>
+            <TableHead className="sticky right-0 z-20 min-w-[130px] bg-card text-center shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+              Action
+            </TableHead>
           </TableRow>
         </TableHeader>
 
@@ -131,7 +133,7 @@ export function ContractSummaryTable({
                 </span>
               </TableCell>
 
-              <TableCell className="text-center">
+              <TableCell className="sticky right-0 z-10 bg-card text-center shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                 <Link
                   href={`/dashboard/${slug}/${item.contractId}`}
                   className="inline-flex h-9 items-center justify-center rounded-md border px-3 text-sm font-medium transition-colors hover:bg-muted"
