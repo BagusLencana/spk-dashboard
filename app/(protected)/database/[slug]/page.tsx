@@ -151,7 +151,9 @@ export default async function DepartmentContractsPage({ params }: PageProps) {
                       Contract Value
                     </TableHead>
                     <TableHead className="text-center">SPKs</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead className="sticky right-0 z-20 min-w-[250px] bg-muted/40 text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                      Actions
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
 
@@ -194,7 +196,7 @@ export default async function DepartmentContractsPage({ params }: PageProps) {
                         {contract._count.spks}
                       </TableCell>
 
-                      <TableCell>
+                      <TableCell className="sticky right-0 z-10 bg-card shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                         <div className="flex justify-end gap-2">
                           <Button variant="outline" size="sm" asChild>
                             <Link href={`/database/${slug}/${contract.id}`}>
