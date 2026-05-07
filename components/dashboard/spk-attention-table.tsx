@@ -67,9 +67,11 @@ export function SpkAttentionTable({ data }: SpkAttentionTableProps) {
   return (
     <div className="w-full overflow-x-auto rounded-md border">
       <Table className="min-w-[1200px]">
-        <TableHeader>
+        <TableHeader className="sticky top-16 z-30 bg-card shadow-sm">
           <TableRow>
-            <TableHead>No SPK</TableHead>
+            <TableHead className="sticky left-0 z-40 min-w-[180px] bg-card shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+              No SPK
+            </TableHead>
             <TableHead>Title</TableHead>
             <TableHead>Contract</TableHead>
             <TableHead>Status</TableHead>
@@ -79,7 +81,7 @@ export function SpkAttentionTable({ data }: SpkAttentionTableProps) {
             <TableHead className="text-right">Remaining</TableHead>
             <TableHead>Target Date</TableHead>
             <TableHead>Issue</TableHead>
-            <TableHead className="sticky right-0 z-20 min-w-[110px] bg-card text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+            <TableHead className="sticky right-0 z-40 min-w-[110px] bg-card text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
               View
             </TableHead>
           </TableRow>
@@ -88,7 +90,7 @@ export function SpkAttentionTable({ data }: SpkAttentionTableProps) {
         <TableBody>
           {data.map((item) => (
             <TableRow key={item.spkId}>
-              <TableCell className="whitespace-nowrap font-medium">
+              <TableCell className="sticky left-0 z-20 whitespace-nowrap bg-card font-medium shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                 {item.noSpk}
               </TableCell>
 

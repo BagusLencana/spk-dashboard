@@ -478,9 +478,11 @@ export default async function ContractDashboardDetailPage({
           ) : (
             <div className="w-full overflow-x-auto rounded-md border">
               <Table className="min-w-[1200px]">
-                <TableHeader>
+                <TableHeader className="sticky top-16 z-30 bg-card shadow-sm">
                   <TableRow>
-                    <TableHead>No SPK</TableHead>
+                    <TableHead className="sticky left-0 z-40 min-w-[180px] bg-card shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                      No SPK
+                    </TableHead>
                     <TableHead>Judul SPK</TableHead>
                     <TableHead>Area</TableHead>
                     <TableHead>Status</TableHead>
@@ -490,7 +492,7 @@ export default async function ContractDashboardDetailPage({
                     <TableHead className="text-right">Remaining</TableHead>
                     <TableHead className="text-right">Mulai</TableHead>
                     <TableHead className="text-right">Target</TableHead>
-                    <TableHead className="sticky right-0 z-20 min-w-[130px] bg-card text-center shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                    <TableHead className="sticky right-0 z-40 min-w-[130px] bg-card text-center shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                       Detail
                     </TableHead>
                   </TableRow>
@@ -508,7 +510,7 @@ export default async function ContractDashboardDetailPage({
 
                     return (
                       <TableRow key={spk.id}>
-                        <TableCell className="whitespace-nowrap font-medium">
+                        <TableCell className="sticky left-0 z-20 whitespace-nowrap bg-card font-medium shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                           {spk.noSpk}
                         </TableCell>
 

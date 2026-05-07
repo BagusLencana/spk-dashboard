@@ -132,10 +132,14 @@ export default async function DepartmentContractsPage({ params }: PageProps) {
           ) : (
             <div className="w-full overflow-x-auto rounded-md border">
               <Table className="min-w-[1250px]">
-                <TableHeader className="bg-muted/40">
+                <TableHeader className="sticky top-16 z-30 bg-muted/40 shadow-sm">
                   <TableRow>
-                    <TableHead className="w-[60px]">No</TableHead>
-                    <TableHead className="min-w-[150px]">Contract No</TableHead>
+                    <TableHead className="sticky left-0 z-40 w-[60px] bg-muted/40">
+                      No
+                    </TableHead>
+                    <TableHead className="sticky left-[60px] z-40 min-w-[150px] bg-muted/40 shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                      Contract No
+                    </TableHead>
                     <TableHead className="min-w-[280px]">Title</TableHead>
                     <TableHead className="min-w-[260px]">Vendor</TableHead>
                     <TableHead className="whitespace-nowrap">
@@ -151,7 +155,7 @@ export default async function DepartmentContractsPage({ params }: PageProps) {
                       Contract Value
                     </TableHead>
                     <TableHead className="text-center">SPKs</TableHead>
-                    <TableHead className="sticky right-0 z-20 min-w-[250px] bg-muted/40 text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                    <TableHead className="sticky right-0 z-40 min-w-[250px] bg-muted/40 text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                       Actions
                     </TableHead>
                   </TableRow>
@@ -160,9 +164,11 @@ export default async function DepartmentContractsPage({ params }: PageProps) {
                 <TableBody>
                   {department?.contracts.map((contract, index) => (
                     <TableRow key={contract.id}>
-                      <TableCell>{index + 1}</TableCell>
+                      <TableCell className="sticky left-0 z-20 bg-card">
+                        {index + 1}
+                      </TableCell>
 
-                      <TableCell className="whitespace-nowrap font-medium">
+                      <TableCell className="sticky left-[60px] z-20 whitespace-nowrap bg-card font-medium shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                         {contract.contractNo}
                       </TableCell>
 

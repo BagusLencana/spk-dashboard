@@ -54,9 +54,11 @@ export function ContractSummaryTable({
   return (
     <div className="overflow-x-auto rounded-md border">
       <Table className="min-w-[1250px]">
-        <TableHeader>
+        <TableHeader className="sticky top-16 z-30 bg-card shadow-sm">
           <TableRow>
-            <TableHead>Contract No</TableHead>
+            <TableHead className="sticky left-0 z-40 min-w-[150px] bg-card shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+              Contract No
+            </TableHead>
             <TableHead>Title</TableHead>
             <TableHead className="text-right">Contract Value</TableHead>
             <TableHead className="text-right">SPK Value</TableHead>
@@ -66,7 +68,7 @@ export function ContractSummaryTable({
             <TableHead className="text-right">Realization %</TableHead>
             <TableHead className="text-right">Remaining</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className="sticky right-0 z-20 min-w-[130px] bg-card text-center shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+            <TableHead className="sticky right-0 z-40 min-w-[130px] bg-card text-center shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
               Action
             </TableHead>
           </TableRow>
@@ -75,7 +77,9 @@ export function ContractSummaryTable({
         <TableBody>
           {data.map((item) => (
             <TableRow key={item.contractId}>
-              <TableCell className="font-medium">{item.contractNo}</TableCell>
+              <TableCell className="sticky left-0 z-20 bg-card font-medium shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                {item.contractNo}
+              </TableCell>
 
               <TableCell className="min-w-[240px]">
                 <div className="line-clamp-2">{item.title}</div>

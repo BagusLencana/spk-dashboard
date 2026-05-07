@@ -284,9 +284,11 @@ export default async function ContractDetailPage({ params }: PageProps) {
           ) : (
             <div className="w-full overflow-x-auto rounded-md border">
               <Table className="min-w-[1250px]">
-                <TableHeader>
+                <TableHeader className="sticky top-16 z-30 bg-card shadow-sm">
                   <TableRow>
-                    <TableHead>No SPK</TableHead>
+                    <TableHead className="sticky left-0 z-40 min-w-[190px] bg-card shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                      No SPK
+                    </TableHead>
                     <TableHead>Judul SPK</TableHead>
                     <TableHead>Area</TableHead>
                     <TableHead>Status</TableHead>
@@ -295,7 +297,7 @@ export default async function ContractDetailPage({ params }: PageProps) {
                     <TableHead>Mulai</TableHead>
                     <TableHead>Selesai Target</TableHead>
                     <TableHead>Selesai Actual</TableHead>
-                    <TableHead className="sticky right-0 z-20 min-w-[150px] bg-muted/40 text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                    <TableHead className="sticky right-0 z-40 min-w-[150px] bg-card text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                       Actions
                     </TableHead>
                   </TableRow>
@@ -304,7 +306,9 @@ export default async function ContractDetailPage({ params }: PageProps) {
                 <TableBody>
                   {contract.spks.map((spk) => (
                     <TableRow key={spk.id}>
-                      <TableCell className="font-medium">{spk.noSpk}</TableCell>
+                      <TableCell className="sticky left-0 z-20 bg-card font-medium shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                        {spk.noSpk}
+                      </TableCell>
                       <TableCell>{spk.judulSpk}</TableCell>
                       <TableCell>{spk.area || "-"}</TableCell>
                       <TableCell>{spk.statusSpk}</TableCell>
