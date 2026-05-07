@@ -134,10 +134,7 @@ export default async function DepartmentContractsPage({ params }: PageProps) {
               <Table className="min-w-[1250px]">
                 <TableHeader className="sticky top-0 z-30 bg-muted/40 shadow-sm">
                   <TableRow>
-                    <TableHead className="sticky left-0 z-40 w-[60px] bg-muted/40">
-                      No
-                    </TableHead>
-                    <TableHead className="sticky left-[60px] z-40 min-w-[150px] bg-muted/40 shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                    <TableHead className="sticky left-0 z-40 min-w-[150px] bg-muted/40 shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                       Contract No
                     </TableHead>
                     <TableHead className="min-w-[280px]">Title</TableHead>
@@ -162,13 +159,9 @@ export default async function DepartmentContractsPage({ params }: PageProps) {
                 </TableHeader>
 
                 <TableBody>
-                  {department?.contracts.map((contract, index) => (
+                  {department?.contracts.map((contract) => (
                     <TableRow key={contract.id}>
-                      <TableCell className="sticky left-0 z-20 bg-card">
-                        {index + 1}
-                      </TableCell>
-
-                      <TableCell className="sticky left-[60px] z-20 whitespace-nowrap bg-card font-medium shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                      <TableCell className="sticky left-0 z-20 whitespace-nowrap bg-card font-medium shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                         {contract.contractNo}
                       </TableCell>
 
