@@ -282,8 +282,11 @@ export default async function ContractDetailPage({ params }: PageProps) {
               Belum ada SPK pada contract ini.
             </div>
           ) : (
-            <div className="max-h-[70vh] w-full overflow-auto rounded-md border">
-              <Table className="min-w-[1250px]">
+            <div className="w-full rounded-md border">
+              <Table
+                className="min-w-[1250px]"
+                containerClassName="max-h-[70vh] overflow-auto"
+              >
                 <TableHeader className="sticky top-0 z-30 bg-card shadow-sm">
                   <TableRow>
                     <TableHead className="sticky left-0 z-40 min-w-[190px] bg-card shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
