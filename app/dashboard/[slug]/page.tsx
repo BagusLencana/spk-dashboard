@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Printer } from "lucide-react";
 
 import { DepartmentDetailCards } from "@/components/dashboard/department-detail-cards";
 import { ContractStatusStackedChart } from "@/components/dashboard/contract-status-stacked-chart";
@@ -73,15 +72,6 @@ export default async function DepartmentDashboardPage({ params }: PageProps) {
               department.
             </p>
           </div>
-
-          <Link
-            href={`/report/${slug}`}
-            target="_blank"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted"
-          >
-            <Printer className="h-4 w-4" />
-            Print Report
-          </Link>
         </div>
       </section>
 

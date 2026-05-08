@@ -8,12 +8,20 @@ type SidebarLinkProps = {
   href: string;
   icon?: React.ReactNode;
   children: React.ReactNode;
+  exact?: boolean;
 };
 
-export function SidebarLink({ href, icon, children }: SidebarLinkProps) {
+export function SidebarLink({
+  href,
+  icon,
+  children,
+  exact = false,
+}: SidebarLinkProps) {
   const pathname = usePathname();
 
-  const isActive = pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = exact
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <Link

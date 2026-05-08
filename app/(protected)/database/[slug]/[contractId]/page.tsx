@@ -5,6 +5,7 @@ import { getDatabaseErrorMessage } from "@/lib/database-error";
 import { AddSpkDialog } from "@/components/database/add-spk-dialog";
 import { EditSpkDialog } from "@/components/database/edit-spk-dialog";
 import { DeleteSpkDialog } from "@/components/database/delete-spk-dialog";
+import { SpkSearch } from "@/components/database/spk-search";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -142,6 +143,15 @@ export default async function ContractDetailPage({ params }: PageProps) {
     0,
   );
 
+  const spkSearchItems = contract.spks.map((spk) => ({
+    id: spk.id,
+    noSpk: spk.noSpk,
+    judulSpk: spk.judulSpk,
+    contractNo: contract.contractNo,
+    departmentName: department.name,
+    href: `/database/${department.slug}/${contract.id}#spk-${spk.id}`,
+  }));
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -276,91 +286,95 @@ export default async function ContractDetailPage({ params }: PageProps) {
           />
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="space-y-4">
           {contract.spks.length === 0 ? (
             <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
               Belum ada SPK pada contract ini.
             </div>
           ) : (
-            <div className="w-full rounded-md border">
-              <Table
-                className="min-w-[1250px]"
-                containerClassName="max-h-[70vh] overflow-auto"
-              >
-                <TableHeader className="sticky top-0 z-30 bg-card shadow-sm">
-                  <TableRow>
-                    <TableHead className="sticky left-0 z-40 min-w-[190px] bg-card shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
-                      No SPK
-                    </TableHead>
-                    <TableHead>Judul SPK</TableHead>
-                    <TableHead>Area</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Nilai SPK</TableHead>
-                    <TableHead>Realisasi</TableHead>
-                    <TableHead>Mulai</TableHead>
-                    <TableHead>Selesai Target</TableHead>
-                    <TableHead>Selesai Actual</TableHead>
-                    <TableHead className="sticky right-0 z-40 min-w-[150px] bg-card text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
-                      Actions
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
+            <>
+              <SpkSearch spks={spkSearchItems} />
 
-                <TableBody>
-                  {contract.spks.map((spk) => (
-                    <TableRow
-                      key={spk.id}
-                      id={`spk-${spk.id}`}
-                      className="scroll-mt-28"
-                    >
-                      <TableCell className="sticky left-0 z-20 bg-card font-medium shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
-                        {spk.noSpk}
-                      </TableCell>
-                      <TableCell>{spk.judulSpk}</TableCell>
-                      <TableCell>{spk.area || "-"}</TableCell>
-                      <TableCell>{spk.statusSpk}</TableCell>
-                      <TableCell>{formatCurrency(spk.nilaiSpk)}</TableCell>
-                      <TableCell>
-                        {formatCurrency(spk.realisasiAktual)}
-                      </TableCell>
-                      <TableCell>{formatDate(spk.mulai)}</TableCell>
-                      <TableCell>{formatDate(spk.selesaiTarget)}</TableCell>
-                      <TableCell>{formatDate(spk.selesaiActual)}</TableCell>
-                      <TableCell className="sticky right-0 z-10 bg-card text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
-                        <div className="flex justify-end gap-2">
-                          <EditSpkDialog
-                            spk={{
-                              id: spk.id,
-                              noSpk: spk.noSpk,
-                              judulSpk: spk.judulSpk,
-                              mulai: spk.mulai,
-                              selesaiTarget: spk.selesaiTarget,
-                              selesaiActual: spk.selesaiActual,
-                              nilaiSpk: Number(spk.nilaiSpk),
-                              realisasiAktual: Number(spk.realisasiAktual),
-                              purchaseRequest: spk.purchaseRequest,
-                              releaseOrder: spk.releaseOrder,
-                              serviceAcceptance: spk.serviceAcceptance,
-                              area: spk.area,
-                              statusSpk: spk.statusSpk,
-                            }}
-                            departmentSlug={department.slug}
-                            contractId={contract.id}
-                          />
-
-                          <DeleteSpkDialog
-                            spkId={spk.id}
-                            spkTitle={spk.judulSpk}
-                            departmentSlug={department.slug}
-                            contractId={contract.id}
-                          />
-                        </div>
-                      </TableCell>
+              <div className="w-full rounded-md border">
+                <Table
+                  className="min-w-[1250px]"
+                  containerClassName="max-h-[70vh] overflow-auto"
+                >
+                  <TableHeader className="sticky top-0 z-30 bg-card shadow-sm">
+                    <TableRow>
+                      <TableHead className="sticky left-0 z-40 min-w-[190px] bg-card shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                        No SPK
+                      </TableHead>
+                      <TableHead>Judul SPK</TableHead>
+                      <TableHead>Area</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Nilai SPK</TableHead>
+                      <TableHead>Realisasi</TableHead>
+                      <TableHead>Mulai</TableHead>
+                      <TableHead>Selesai Target</TableHead>
+                      <TableHead>Selesai Actual</TableHead>
+                      <TableHead className="sticky right-0 z-40 min-w-[150px] bg-card text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                        Actions
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                  </TableHeader>
+
+                  <TableBody>
+                    {contract.spks.map((spk) => (
+                      <TableRow
+                        key={spk.id}
+                        id={`spk-${spk.id}`}
+                        className="scroll-mt-28"
+                      >
+                        <TableCell className="sticky left-0 z-20 bg-card font-medium shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                          {spk.noSpk}
+                        </TableCell>
+                        <TableCell>{spk.judulSpk}</TableCell>
+                        <TableCell>{spk.area || "-"}</TableCell>
+                        <TableCell>{spk.statusSpk}</TableCell>
+                        <TableCell>{formatCurrency(spk.nilaiSpk)}</TableCell>
+                        <TableCell>
+                          {formatCurrency(spk.realisasiAktual)}
+                        </TableCell>
+                        <TableCell>{formatDate(spk.mulai)}</TableCell>
+                        <TableCell>{formatDate(spk.selesaiTarget)}</TableCell>
+                        <TableCell>{formatDate(spk.selesaiActual)}</TableCell>
+                        <TableCell className="sticky right-0 z-10 bg-card text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
+                          <div className="flex justify-end gap-2">
+                            <EditSpkDialog
+                              spk={{
+                                id: spk.id,
+                                noSpk: spk.noSpk,
+                                judulSpk: spk.judulSpk,
+                                mulai: spk.mulai,
+                                selesaiTarget: spk.selesaiTarget,
+                                selesaiActual: spk.selesaiActual,
+                                nilaiSpk: Number(spk.nilaiSpk),
+                                realisasiAktual: Number(spk.realisasiAktual),
+                                purchaseRequest: spk.purchaseRequest,
+                                releaseOrder: spk.releaseOrder,
+                                serviceAcceptance: spk.serviceAcceptance,
+                                area: spk.area,
+                                statusSpk: spk.statusSpk,
+                              }}
+                              departmentSlug={department.slug}
+                              contractId={contract.id}
+                            />
+
+                            <DeleteSpkDialog
+                              spkId={spk.id}
+                              spkTitle={spk.judulSpk}
+                              departmentSlug={department.slug}
+                              contractId={contract.id}
+                            />
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

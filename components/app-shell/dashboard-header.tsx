@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  Bell,
   ChevronDown,
   Database,
   FileText,
@@ -11,7 +10,7 @@ import {
   LayoutDashboard,
   LogIn,
   Menu,
-  Search,
+  Settings,
   Users,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -53,13 +52,12 @@ export function DashboardHeader({
   const [dashboardOpen, setDashboardOpen] = useState(true);
   const pathname = usePathname();
 
-  const dashboardActive =
-    pathname === "/dashboard" || pathname.startsWith("/dashboard/");
   const databaseActive =
     pathname === "/database" || pathname.startsWith("/database/");
   const usersActive = pathname === "/users" || pathname.startsWith("/users/");
   const logsActive = pathname === "/logs" || pathname.startsWith("/logs/");
-  const spkActive = pathname === "/spk" || pathname.startsWith("/spk/");
+  const settingsActive =
+    pathname === "/settings" || pathname.startsWith("/settings/");
 
   return (
     <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -74,7 +72,10 @@ export function DashboardHeader({
                 </Button>
               </SheetTrigger>
 
-              <SheetContent side="left" className="w-[82vw] max-w-[320px] p-0">
+              <SheetContent
+                side="left"
+                className="flex w-[82vw] max-w-[320px] flex-col p-0"
+              >
                 <SheetHeader className="border-b px-4 py-4 text-left">
                   <SheetTitle asChild>
                     <Link
@@ -107,9 +108,7 @@ export function DashboardHeader({
                       <CollapsibleTrigger
                         className={cn(
                           "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm transition-all hover:bg-muted",
-                          dashboardActive
-                            ? "bg-muted font-medium text-foreground"
-                            : "text-muted-foreground",
+                            "text-muted-foreground hover:text-foreground",
                         )}
                       >
                         <div className="flex items-center gap-3">
@@ -132,12 +131,54 @@ export function DashboardHeader({
                           className={cn(
                             "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-muted",
                             pathname === "/dashboard"
-                              ? "bg-muted font-medium text-foreground"
+                              ? "bg-primary font-semibold text-primary-foreground shadow-sm"
                               : "text-muted-foreground",
                           )}
                         >
                           <LayoutDashboard className="h-4 w-4 shrink-0" />
-                          <span>Dashboard Home</span>
+                          <span>All Fields</span>
+                        </Link>
+
+                        <Link
+                          href="/dashboard/field/osf"
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-muted",
+                            pathname === "/dashboard/field/osf"
+                              ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <LayoutDashboard className="h-4 w-4 shrink-0" />
+                          <span>OSF Zona 7</span>
+                        </Link>
+
+                        <Link
+                          href="/dashboard/field/subang"
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-muted",
+                            pathname === "/dashboard/field/subang"
+                              ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <LayoutDashboard className="h-4 w-4 shrink-0" />
+                          <span>Field Subang</span>
+                        </Link>
+
+                        <Link
+                          href="/dashboard/field/ogt"
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-muted",
+                            pathname === "/dashboard/field/ogt"
+                              ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <LayoutDashboard className="h-4 w-4 shrink-0" />
+                          <span>Field OGT</span>
                         </Link>
                       </CollapsibleContent>
                     </Collapsible>
@@ -156,20 +197,6 @@ export function DashboardHeader({
                         >
                           <Database className="h-4 w-4 shrink-0" />
                           <span>Database</span>
-                        </Link>
-
-                        <Link
-                          href="/spk"
-                          onClick={() => setOpen(false)}
-                          className={cn(
-                            "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all hover:bg-muted",
-                            spkActive
-                              ? "bg-muted font-medium text-foreground"
-                              : "text-muted-foreground",
-                          )}
-                        >
-                          <FileText className="h-4 w-4 shrink-0" />
-                          <span>SPK</span>
                         </Link>
 
                         <Link
@@ -199,6 +226,20 @@ export function DashboardHeader({
                           <History className="h-4 w-4 shrink-0" />
                           <span>Logs</span>
                         </Link>
+
+                        <Link
+                          href="/settings"
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all hover:bg-muted",
+                            settingsActive
+                              ? "bg-muted font-medium text-foreground"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <Settings className="h-4 w-4 shrink-0" />
+                          <span>Settings</span>
+                        </Link>
                       </>
                     )}
 
@@ -219,6 +260,28 @@ export function DashboardHeader({
                     )}
                   </nav>
                 </div>
+
+                {user ? (
+                  <div className="border-t px-3 py-4">
+                    <div className="mb-3 rounded-xl border bg-background px-3 py-2 shadow-sm">
+                      <p className="truncate text-sm font-semibold leading-none">
+                        {user.name || user.email}
+                      </p>
+                      <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">
+                        {user.role}
+                      </p>
+                    </div>
+
+                    <form action={logout}>
+                      <button
+                        type="submit"
+                        className="w-full rounded-lg bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-black/85"
+                      >
+                        Logout
+                      </button>
+                    </form>
+                  </div>
+                ) : null}
               </SheetContent>
             </Sheet>
           </div>

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  LayoutDashboard,
   Database,
   Users,
   FileText,
@@ -8,6 +7,7 @@ import {
   Settings,
 } from "lucide-react";
 import { SidebarLink } from "@/components/app-shell/sidebar-link";
+import { SidebarDashboardMenu } from "@/components/app-shell/sidebar-dashboard-menu";
 
 export async function Sidebar() {
   return (
@@ -31,47 +31,7 @@ export async function Sidebar() {
 
       <div className="flex-1 px-4 py-6">
         <div className="space-y-1">
-          <SidebarLink
-            href="/dashboard"
-            icon={<LayoutDashboard className="h-4 w-4" />}
-          >
-            All Fields
-          </SidebarLink>
-
-          <SidebarLink
-            href="/dashboard/field/osf"
-            icon={<LayoutDashboard className="h-4 w-4" />}
-          >
-            OSF Zona 7
-          </SidebarLink>
-
-          <SidebarLink
-            href="/dashboard/field/subang"
-            icon={<LayoutDashboard className="h-4 w-4" />}
-          >
-            Field Subang
-          </SidebarLink>
-
-          {/* <SidebarLink
-            href="/dashboard/field/jatibarang"
-            icon={<LayoutDashboard className="h-4 w-4" />}
-          >
-            Field Jatibarang
-          </SidebarLink> */}
-
-          <SidebarLink
-            href="/dashboard/field/ogt"
-            icon={<LayoutDashboard className="h-4 w-4" />}
-          >
-            Field OGT
-          </SidebarLink>
-
-          {/* <SidebarLink
-            href="/dashboard/field/tambun"
-            icon={<LayoutDashboard className="h-4 w-4" />}
-          >
-            Field Tambun
-          </SidebarLink> */}
+          <SidebarDashboardMenu />
 
           <SidebarLink href="/database" icon={<Database className="h-4 w-4" />}>
             Database
