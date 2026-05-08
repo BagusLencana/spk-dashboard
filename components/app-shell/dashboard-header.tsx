@@ -298,7 +298,7 @@ export function DashboardHeader({
         </div>
 
         <div className="flex items-center gap-2">
-          {user ? <DashboardGlobalSearch /> : null}
+          <DashboardGlobalSearch />
 
           {/* <Button variant="outline" size="icon" className="rounded-full">
             <Search className="h-4 w-4" />

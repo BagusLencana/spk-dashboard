@@ -80,6 +80,12 @@ function diffDays(from: Date, to: Date) {
   );
 }
 
+function addDays(date: Date, days: number) {
+  const nextDate = startOfDay(date);
+  nextDate.setDate(nextDate.getDate() + days);
+  return nextDate;
+}
+
 function formatDate(value: Date | string | null) {
   const date = toDate(value);
   if (!date) return "-";
@@ -88,6 +94,14 @@ function formatDate(value: Date | string | null) {
     day: "2-digit",
     month: "short",
     year: "numeric",
+  }).format(date);
+}
+
+function formatAxisDate(date: Date) {
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "2-digit",
   }).format(date);
 }
 
@@ -328,6 +342,7 @@ export function SpkTimelineChart({ data }: SpkTimelineChartProps) {
   const chartMax = axisExtent;
   const shift = axisExtent;
   const xDomainMax = chartMax - chartMin;
+  const today = startOfDay(new Date());
 
   const chartHeight = Math.max(MIN_CHART_HEIGHT, prepared.length * ROW_HEIGHT);
 
@@ -343,7 +358,7 @@ export function SpkTimelineChart({ data }: SpkTimelineChartProps) {
               data={prepared}
               layout="vertical"
               barCategoryGap={12}
-              margin={{ top: 8, right: 12, left: 8, bottom: 8 }}
+              margin={{ top: 28, right: 12, left: 8, bottom: 8 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
@@ -354,9 +369,8 @@ export function SpkTimelineChart({ data }: SpkTimelineChartProps) {
                 type="number"
                 domain={[0, xDomainMax]}
                 tickFormatter={(value) => {
-                  const relative = value - shift;
-                  if (relative === 0) return "Today";
-                  return `${relative}d`;
+                  const relativeDays = Math.round(Number(value) - shift);
+                  return formatAxisDate(addDays(today, relativeDays));
                 }}
                 stroke={AXIS_COLOR}
                 tick={{ fill: AXIS_COLOR, fontSize: 12 }}
@@ -384,9 +398,16 @@ export function SpkTimelineChart({ data }: SpkTimelineChartProps) {
 
               <ReferenceLine
                 x={shift}
-                stroke={AXIS_COLOR}
+                stroke="#ef4444"
                 strokeDasharray="4 4"
                 ifOverflow="extendDomain"
+                label={{
+                  value: "Today",
+                  position: "top",
+                  fill: "#ef4444",
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
               />
 
               <Bar
@@ -419,12 +440,6 @@ export function SpkTimelineChart({ data }: SpkTimelineChartProps) {
         <span className="rounded-full border px-2 py-1">Red: delayed</span>
         <span className="rounded-full border px-2 py-1">Green: completed</span>
         <span className="rounded-full border px-2 py-1">Grey: cancelled</span>
-        <span className="rounded-full border px-2 py-1">
-          Negative = before today
-        </span>
-        <span className="rounded-full border px-2 py-1">
-          Positive = after today
-        </span>
       </div>
     </div>
   );
