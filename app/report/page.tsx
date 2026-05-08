@@ -15,6 +15,22 @@ import { ReportDashboardCharts } from "@/components/report/report-dashboard-char
 
 export const dynamic = "force-dynamic";
 
+const fieldLabels: Record<string, string> = {
+  OSF_ZONA_7: "OSF Zona 7",
+  FIELD_SUBANG: "Field Subang",
+  FIELD_JATIBARANG: "Field Jatibarang",
+  FIELD_OGT: "Field OGT",
+  FIELD_TAMBUN: "Field Tambun",
+};
+
+const fieldOrder = [
+  "OSF_ZONA_7",
+  "FIELD_SUBANG",
+  "FIELD_JATIBARANG",
+  "FIELD_OGT",
+  "FIELD_TAMBUN",
+];
+
 function formatCurrency(value: number | null | undefined) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -50,29 +66,47 @@ export default async function ReportPage() {
     departmentSummaries.map(async (dept) => ({
       name: dept.name,
       slug: dept.slug,
+      fieldArea: dept.fieldArea,
       financialData: await getDepartmentContractFinancialChartData(dept.slug),
       timelineData: await getDepartmentContractTimelineChartData(dept.slug),
     })),
   );
 
-  const allContractFinancialData = departmentChartSections.flatMap((dept) =>
-    dept.financialData.map((item) => ({
-      ...item,
-      departmentName: dept.name,
-    })),
+  const chartSectionsByField = departmentChartSections.reduce(
+    (acc, dept) => {
+      const fieldArea = dept.fieldArea ?? "UNKNOWN";
+
+      if (!acc[fieldArea]) {
+        acc[fieldArea] = [];
+      }
+
+      acc[fieldArea].push(dept);
+      return acc;
+    },
+    {} as Record<string, typeof departmentChartSections>,
   );
 
-  const allContractTimelineData = departmentChartSections.flatMap((dept) =>
-    dept.timelineData.map((item) => ({
-      ...item,
-      departmentName: dept.name,
-    })),
+  const sortedChartFieldAreas = Object.keys(chartSectionsByField).sort(
+    (a, b) => {
+      const indexA = fieldOrder.indexOf(a);
+      const indexB = fieldOrder.indexOf(b);
+
+      if (indexA === -1 && indexB === -1) return a.localeCompare(b);
+      if (indexA === -1) return 1;
+      if (indexB === -1) return -1;
+
+      return indexA - indexB;
+    },
   );
 
-  const printedAt = new Intl.DateTimeFormat("id-ID", {
+  const printedAt = new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
-    month: "long",
+    month: "short",
     year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
   }).format(new Date());
 
   return (
@@ -249,50 +283,102 @@ export default async function ReportPage() {
             </thead>
 
             <tbody>
-              {dept.contracts.map((c) => (
-                <tr key={c.contractId}>
-                  <td className="border p-2">{c.contractNo}</td>
-                  <td className="border p-2">{c.title}</td>
-
-                  <td className="border p-2 text-right">
-                    {formatCurrency(c.contractValue)}
+              {dept.contracts.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={7}
+                    className="border p-4 text-center text-gray-500"
+                  >
+                    No contract data available for this department.
                   </td>
-
-                  <td className="border p-2 text-right">
-                    {formatCurrency(c.totalSpkValue)}
-                  </td>
-
-                  <td className="border p-2 text-right">
-                    {formatCurrency(c.totalRealization)}
-                  </td>
-
-                  <td className="border p-2 text-right">
-                    {formatCurrency(c.remainingAllocation)}
-                  </td>
-
-                  <td className="border p-2 text-right">{c.status}</td>
                 </tr>
-              ))}
+              ) : (
+                dept.contracts.map((c) => (
+                  <tr key={c.contractId}>
+                    <td className="border p-2">{c.contractNo}</td>
+                    <td className="border p-2">{c.title}</td>
+
+                    <td className="border p-2 text-right">
+                      {formatCurrency(c.contractValue)}
+                    </td>
+
+                    <td className="border p-2 text-right">
+                      {formatCurrency(c.totalSpkValue)}
+                    </td>
+
+                    <td className="border p-2 text-right">
+                      {formatCurrency(c.totalRealization)}
+                    </td>
+
+                    <td className="border p-2 text-right">
+                      {formatCurrency(c.remainingAllocation)}
+                    </td>
+
+                    <td className="border p-2 text-right">{c.status}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
       ))}
       <section className="mt-6 print:break-before-page">
-        <h2 className="text-lg font-semibold">All Contract Charts</h2>
+        <h2 className="text-lg font-semibold">Contract Charts by Field</h2>
 
         <p className="mb-4 text-sm text-gray-600">
-          Combined financial and timeline comparison for all contracts, grouped
-          by department.
+          Financial and timeline comparison separated by field so each chart has
+          enough print space.
         </p>
 
-        <div className="space-y-6">
-          <div>
-            <ReportAllContractFinancialChart data={allContractFinancialData} />
-          </div>
-          <div className="print:break-before-page">
-            <ReportAllContractTimelineChart data={allContractTimelineData} />
-          </div>
-        </div>
+        {sortedChartFieldAreas.map((fieldArea, index) => {
+          const fieldDepartments = chartSectionsByField[fieldArea];
+          const fieldLabel = fieldLabels[fieldArea] ?? fieldArea;
+          const fieldFinancialData = fieldDepartments.flatMap((dept) =>
+            dept.financialData.map((item) => ({
+              ...item,
+              departmentName: dept.name,
+            })),
+          );
+          const fieldTimelineData = fieldDepartments.flatMap((dept) =>
+            dept.timelineData.map((item) => ({
+              ...item,
+              departmentName: dept.name,
+            })),
+          );
+
+          if (
+            fieldFinancialData.length === 0 &&
+            fieldTimelineData.length === 0
+          ) {
+            return null;
+          }
+
+          return (
+            <div
+              key={fieldArea}
+              className={`space-y-6 ${index === 0 ? "" : "print:break-before-page"}`}
+            >
+              <h3 className="text-base font-semibold">{fieldLabel}</h3>
+
+              {fieldFinancialData.length > 0 ? (
+                <ReportAllContractFinancialChart
+                  data={fieldFinancialData}
+                  title={`${fieldLabel} Contract Financial Comparison`}
+                />
+              ) : null}
+
+              {fieldTimelineData.length > 0 ? (
+                <div className="print:break-before-page">
+                  <ReportAllContractTimelineChart
+                    data={fieldTimelineData}
+                    title={`${fieldLabel} Contract Timeline`}
+                    description="Timeline grouped by department and contract number."
+                  />
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
       </section>
     </main>
   );

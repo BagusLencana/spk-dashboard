@@ -26,7 +26,9 @@ type TimelineItem = ContractTimelineChartItem & {
   departmentName: string;
 };
 
-const CHART_HEIGHT = 800;
+const MIN_CHART_HEIGHT = 320;
+const ROW_HEIGHT = 32;
+const Y_AXIS_WIDTH = 150;
 
 const CONTRACT_COLOR = "#818cf8";
 const SPK_COLOR = "#10b981";
@@ -56,7 +58,21 @@ function sortByDepartmentAndContract<
 
 function LegendItem({ color, label }: { color: string; label: string }) {
   return (
-    <span style={{ color }} className="font-medium">
+    <span className="inline-flex items-center gap-1.5 font-medium">
+      <svg
+        aria-hidden="true"
+        className="h-2.5 w-2.5"
+        viewBox="0 0 10 10"
+      >
+        <rect
+          x="0.5"
+          y="0.5"
+          width="9"
+          height="9"
+          fill={color}
+          stroke="#374151"
+        />
+      </svg>
       {label}
     </span>
   );
@@ -90,10 +106,13 @@ function CurrencyLabel(props: any) {
 
 export function ReportAllContractFinancialChart({
   data,
+  title = "All Contract Financial Comparison",
 }: {
   data: FinancialItem[];
+  title?: string;
 }) {
   const sortedData = sortByDepartmentAndContract(data);
+  const chartHeight = Math.max(MIN_CHART_HEIGHT, sortedData.length * ROW_HEIGHT);
 
   const chartData = sortedData.map((item) => ({
     ...item,
@@ -108,9 +127,7 @@ export function ReportAllContractFinancialChart({
   return (
     <div className="border p-3">
       <div className="mb-2 flex items-start justify-between gap-4">
-        <h3 className="text-sm font-semibold">
-          All Contract Financial Comparison
-        </h3>
+        <h3 className="text-sm font-semibold">{title}</h3>
 
         <div className="flex items-center gap-4 text-[11px]">
           <LegendItem color={CONTRACT_COLOR} label="Contract" />
@@ -119,12 +136,13 @@ export function ReportAllContractFinancialChart({
         </div>
       </div>
 
-      <div style={{ height: CHART_HEIGHT }}>
+      <div style={{ height: chartHeight }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
             layout="vertical"
             margin={{ top: 8, right: 70, left: 8, bottom: 8 }}
+            barCategoryGap={14}
           >
             <CartesianGrid strokeDasharray="3 3" horizontal={false} />
 
@@ -137,7 +155,7 @@ export function ReportAllContractFinancialChart({
             <YAxis
               type="category"
               dataKey="displayLabel"
-              width={100}
+              width={Y_AXIS_WIDTH}
               tick={{ fontSize: 10 }}
             />
 
@@ -169,10 +187,15 @@ export function ReportAllContractFinancialChart({
 
 export function ReportAllContractTimelineChart({
   data,
+  title = "All Contract Timeline",
+  description = "Timeline grouped by department and contract number.",
 }: {
   data: TimelineItem[];
+  title?: string;
+  description?: string;
 }) {
   const sortedData = sortByDepartmentAndContract(data);
+  const chartHeight = Math.max(MIN_CHART_HEIGHT, sortedData.length * ROW_HEIGHT);
 
   const chartData = sortedData.map((item) => {
     const start = item.startDate ? new Date(item.startDate).getTime() : 0;
@@ -193,23 +216,22 @@ export function ReportAllContractTimelineChart({
   return (
     <div className="border p-3">
       <div className="mb-2 flex items-start justify-between gap-4">
-        <h3 className="text-sm font-semibold">All Contract Timeline</h3>
+        <h3 className="text-sm font-semibold">{title}</h3>
 
         <div className="flex items-center gap-4 text-[11px] text-gray-700">
           <LegendItem color={TIMELINE_COLOR} label="Contract Period" />
         </div>
       </div>
 
-      <p className="mb-2 text-[11px] text-gray-600">
-        Timeline grouped by department and contract number.
-      </p>
+      <p className="mb-2 text-[11px] text-gray-600">{description}</p>
 
-      <div style={{ height: CHART_HEIGHT }}>
+      <div style={{ height: chartHeight }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
             layout="vertical"
             margin={{ top: 20, right: 90, left: 8, bottom: 8 }}
+            barCategoryGap={14}
           >
             <CartesianGrid strokeDasharray="3 3" horizontal={false} />
 
@@ -223,7 +245,7 @@ export function ReportAllContractTimelineChart({
             <YAxis
               type="category"
               dataKey="displayLabel"
-              width={100}
+              width={Y_AXIS_WIDTH}
               tick={{ fontSize: 10 }}
             />
 

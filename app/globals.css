@@ -109,6 +109,13 @@
     size: A4 portrait;
     margin: 12mm;
   }
+  html,
+  body {
+    background: #ffffff !important;
+  }
+  main {
+    background: #ffffff !important;
+  }
   .print\:break-before-page {
     break-before: page;
   }

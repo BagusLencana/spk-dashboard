@@ -126,10 +126,14 @@ export default async function FieldReportPage({ params }: PageProps) {
     })),
   );
 
-  const printedAt = new Intl.DateTimeFormat("id-ID", {
+  const printedAt = new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
-    month: "long",
+    month: "short",
     year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
   }).format(new Date());
 
   return (
@@ -313,25 +317,36 @@ export default async function FieldReportPage({ params }: PageProps) {
               </thead>
 
               <tbody>
-                {dept.contracts.map((c) => (
-                  <tr key={c.contractId}>
-                    <td className="border p-2">{c.contractNo}</td>
-                    <td className="border p-2">{c.title}</td>
-                    <td className="border p-2 text-right">
-                      {formatCurrency(c.contractValue)}
+                {dept.contracts.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={7}
+                      className="border p-4 text-center text-gray-500"
+                    >
+                      No contract data available for this department.
                     </td>
-                    <td className="border p-2 text-right">
-                      {formatCurrency(c.totalSpkValue)}
-                    </td>
-                    <td className="border p-2 text-right">
-                      {formatCurrency(c.totalRealization)}
-                    </td>
-                    <td className="border p-2 text-right">
-                      {formatCurrency(c.remainingAllocation)}
-                    </td>
-                    <td className="border p-2 text-right">{c.status}</td>
                   </tr>
-                ))}
+                ) : (
+                  dept.contracts.map((c) => (
+                    <tr key={c.contractId}>
+                      <td className="border p-2">{c.contractNo}</td>
+                      <td className="border p-2">{c.title}</td>
+                      <td className="border p-2 text-right">
+                        {formatCurrency(c.contractValue)}
+                      </td>
+                      <td className="border p-2 text-right">
+                        {formatCurrency(c.totalSpkValue)}
+                      </td>
+                      <td className="border p-2 text-right">
+                        {formatCurrency(c.totalRealization)}
+                      </td>
+                      <td className="border p-2 text-right">
+                        {formatCurrency(c.remainingAllocation)}
+                      </td>
+                      <td className="border p-2 text-right">{c.status}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
