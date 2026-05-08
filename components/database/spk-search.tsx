@@ -1,8 +1,8 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
-import { Search } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Search, X } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 
@@ -17,11 +17,19 @@ type SpkSearchItem = {
 
 type SpkSearchProps = {
   spks: SpkSearchItem[];
+  mode?: "open" | "filter";
+  initialQuery?: string;
 };
 
-export function SpkSearch({ spks }: SpkSearchProps) {
+export function SpkSearch({
+  spks,
+  mode = "open",
+  initialQuery = "",
+}: SpkSearchProps) {
   const router = useRouter();
-  const [query, setQuery] = useState("");
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [query, setQuery] = useState(initialQuery);
   const [error, setError] = useState<string | null>(null);
 
   const normalizedQuery = query.trim().toLowerCase();
@@ -33,9 +41,28 @@ export function SpkSearch({ spks }: SpkSearchProps) {
       .slice(0, 8);
   }, [normalizedQuery, spks]);
 
-  function openSpk(event: FormEvent<HTMLFormElement>) {
+  function applyFilter(value: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    const nextQuery = value.trim();
+
+    if (nextQuery) {
+      params.set("spk", nextQuery);
+    } else {
+      params.delete("spk");
+    }
+
+    const queryString = params.toString();
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname);
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+
+    if (mode === "filter") {
+      applyFilter(query);
+      return;
+    }
 
     if (!normalizedQuery) {
       setError("Enter an SPK number first.");
@@ -54,9 +81,15 @@ export function SpkSearch({ spks }: SpkSearchProps) {
     router.push(selected.href);
   }
 
+  function clearSearch() {
+    setQuery("");
+    setError(null);
+    applyFilter("");
+  }
+
   return (
     <div className="rounded-lg border bg-card p-4 shadow-sm">
-      <form onSubmit={openSpk} className="space-y-3">
+      <form onSubmit={handleSubmit} className="space-y-3">
         <div className="flex flex-col gap-3 md:flex-row md:items-end">
           <div className="min-w-0 flex-1">
             <label
@@ -90,7 +123,17 @@ export function SpkSearch({ spks }: SpkSearchProps) {
             </div>
           </div>
 
-          <Button type="submit">Open SPK</Button>
+          <div className="flex gap-2">
+            <Button type="submit">
+              {mode === "filter" ? "Filter SPK" : "Open SPK"}
+            </Button>
+            {mode === "filter" && (query || initialQuery) ? (
+              <Button type="button" variant="outline" onClick={clearSearch}>
+                <X className="mr-2 h-4 w-4" />
+                Clear
+              </Button>
+            ) : null}
+          </div>
         </div>
 
         {matches.length > 0 ? (
@@ -99,7 +142,12 @@ export function SpkSearch({ spks }: SpkSearchProps) {
               <button
                 key={spk.id}
                 type="button"
-                onClick={() => setQuery(spk.noSpk)}
+                onClick={() => {
+                  setQuery(spk.noSpk);
+                  if (mode === "filter") {
+                    applyFilter(spk.noSpk);
+                  }
+                }}
                 className="rounded-full border px-3 py-1 text-xs text-muted-foreground transition hover:bg-muted hover:text-foreground"
               >
                 {spk.noSpk}
