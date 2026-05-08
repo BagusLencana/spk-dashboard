@@ -17,6 +17,7 @@ import {
 import { AddDepartmentDialog } from "@/components/database/add-department-dialog";
 import { EditDepartmentDialog } from "@/components/database/edit-department-dialog";
 import { DeleteDepartmentDialog } from "@/components/database/delete-department-dialog";
+import { SpkSearch } from "@/components/database/spk-search";
 
 export default async function DatabasePage() {
   const user = await getCurrentUser();
@@ -57,6 +58,41 @@ export default async function DatabasePage() {
       errorMessage: getDatabaseErrorMessage(error),
     }));
 
+  const spkSearchItems = await prisma.sPK
+    .findMany({
+      orderBy: {
+        noSpk: "asc",
+      },
+      select: {
+        id: true,
+        noSpk: true,
+        judulSpk: true,
+        contractId: true,
+        contract: {
+          select: {
+            contractNo: true,
+            department: {
+              select: {
+                name: true,
+                slug: true,
+              },
+            },
+          },
+        },
+      },
+    })
+    .then((spks) =>
+      spks.map((spk) => ({
+        id: spk.id,
+        noSpk: spk.noSpk,
+        judulSpk: spk.judulSpk,
+        contractNo: spk.contract.contractNo,
+        departmentName: spk.contract.department.name,
+        href: `/database/${spk.contract.department.slug}/${spk.contractId}#spk-${spk.id}`,
+      })),
+    )
+    .catch(() => []);
+
   function formatFieldArea(fieldArea: string) {
     switch (fieldArea) {
       case "OSF_ZONA_7":
@@ -85,6 +121,8 @@ export default async function DatabasePage() {
 
         <AddDepartmentDialog />
       </div>
+
+      <SpkSearch spks={spkSearchItems} />
 
       <Card className="border-border bg-card shadow-sm">
         <CardHeader>

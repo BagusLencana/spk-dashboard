@@ -308,7 +308,11 @@ export default async function ContractDetailPage({ params }: PageProps) {
 
                 <TableBody>
                   {contract.spks.map((spk) => (
-                    <TableRow key={spk.id}>
+                    <TableRow
+                      key={spk.id}
+                      id={`spk-${spk.id}`}
+                      className="scroll-mt-28"
+                    >
                       <TableCell className="sticky left-0 z-20 bg-card font-medium shadow-[8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                         {spk.noSpk}
                       </TableCell>
