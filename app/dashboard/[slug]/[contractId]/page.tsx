@@ -139,7 +139,7 @@ function getStatusLabel(status: string) {
   if (status === "COMPLETED") return "Completed";
   if (status === "DELAYED") return "Delayed";
   if (status === "CANCELLED") return "Cancelled";
-  return "On-Time";
+  return "In Progress";
 }
 
 export default async function ContractDashboardDetailPage({

@@ -41,7 +41,10 @@ const ROW_HEIGHT = 40;
 const MIN_CHART_HEIGHT = 340;
 const MAX_SCROLL_HEIGHT = 440;
 const Y_AXIS_WIDTH = 130;
-const REALIZATION_COLOR = "#3b82f6";
+const REALIZATION_COLOR = "#22c55e";
+const HEALTHY_REMAINING_COLOR = "#3b82f6";
+const WATCHLIST_REMAINING_COLOR = "#f59e0b";
+const NEGATIVE_REMAINING_COLOR = "#ef4444";
 
 function truncateLabel(value: string, max = 22) {
   if (value.length <= max) return value;
@@ -49,13 +52,25 @@ function truncateLabel(value: string, max = 22) {
 }
 
 function getRemainingBarColor(item: SpkFinancialChartItem) {
-  if (item.nilaiSpk <= 0) return "#22c55e";
+  if (item.remaining < 0) return NEGATIVE_REMAINING_COLOR;
+  if (item.nilaiSpk <= 0) return HEALTHY_REMAINING_COLOR;
 
   const usedRatio = item.realisasi / item.nilaiSpk;
 
-  if (usedRatio >= 0.9) return "#ef4444";
-  if (usedRatio >= 0.7) return "#f59e0b";
-  return "#22c55e";
+  if (usedRatio >= 0.7) return WATCHLIST_REMAINING_COLOR;
+  return HEALTHY_REMAINING_COLOR;
+}
+
+function LegendItem({ color, label }: { color: string; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full border px-2 py-1">
+      <span
+        className="h-3 w-3 rounded-sm"
+        style={{ backgroundColor: color }}
+      />
+      <span>{label}</span>
+    </span>
+  );
 }
 
 function CustomTooltip({
@@ -223,16 +238,19 @@ export function SpkFinancialChart({ data }: SpkFinancialChartProps) {
       </div>
 
       <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-        <span className="rounded-full border px-2 py-1">Blue: realization</span>
-        <span className="rounded-full border px-2 py-1">
-          Green: healthy remaining
-        </span>
-        <span className="rounded-full border px-2 py-1">
-          Amber: watchlist remaining
-        </span>
-        <span className="rounded-full border px-2 py-1">
-          Red: near exhausted
-        </span>
+        <LegendItem color={REALIZATION_COLOR} label="Realization" />
+        <LegendItem
+          color={HEALTHY_REMAINING_COLOR}
+          label="Healthy remaining"
+        />
+        <LegendItem
+          color={WATCHLIST_REMAINING_COLOR}
+          label="Watchlist remaining"
+        />
+        <LegendItem
+          color={NEGATIVE_REMAINING_COLOR}
+          label="Negative remaining"
+        />
       </div>
     </div>
   );

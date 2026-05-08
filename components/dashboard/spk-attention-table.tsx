@@ -52,7 +52,7 @@ function getIssueClasses(issue: SpkAttentionTableItem["issue"]) {
 function getStatusLabel(status: SpkAttentionTableItem["status"]) {
   if (status === "DELAYED") return "Delayed";
   if (status === "COMPLETED") return "Completed";
-  return "On-Time";
+  return "In Progress";
 }
 
 export function SpkAttentionTable({ data }: SpkAttentionTableProps) {

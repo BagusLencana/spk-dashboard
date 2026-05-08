@@ -21,7 +21,7 @@ const CHART_HEIGHT = 380;
 const CHART_MARGIN = { top: 8, right: 8, left: 4, bottom: 8 };
 const CHART_CATEGORY_GAP = 18;
 
-const ON_TIME_COLOR = "#10b981";
+const IN_PROGRESS_COLOR = "#10b981";
 const DELAYED_COLOR = "#ef4444";
 const COMPLETED_COLOR = "#3b82f6";
 
@@ -71,8 +71,8 @@ function CustomStatusTooltip({
 
       <div className="space-y-1 text-xs">
         <div className="flex justify-between gap-2">
-          <span style={{ color: ON_TIME_COLOR }}>On-Time</span>
-          <span style={{ color: ON_TIME_COLOR }}>
+          <span style={{ color: IN_PROGRESS_COLOR }}>In Progress</span>
+          <span style={{ color: IN_PROGRESS_COLOR }}>
             {formatNumber(item.onTimeSpk)}
           </span>
         </div>
@@ -104,7 +104,7 @@ function StatusLegend() {
   const items = [
     { label: "Completed", color: COMPLETED_COLOR },
     { label: "Delayed", color: DELAYED_COLOR },
-    { label: "On-Time", color: ON_TIME_COLOR },
+    { label: "In Progress", color: IN_PROGRESS_COLOR },
   ];
 
   return (
@@ -189,9 +189,9 @@ export function ContractStatusStackedChart({
 
               <Bar
                 dataKey="onTimeSpk"
-                name="On-Time"
+                name="In Progress"
                 stackId="spk"
-                fill={ON_TIME_COLOR}
+                fill={IN_PROGRESS_COLOR}
                 radius={[0, 0, 0, 0]}
               />
               <Bar

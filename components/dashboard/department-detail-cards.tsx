@@ -119,7 +119,7 @@ export function DepartmentDetailCards({ summary }: DepartmentDetailCardsProps) {
         </CardHeader>
         <CardContent className="space-y-3">
           <DetailRow
-            label="On-Time"
+            label="In Progress"
             value={summary.onTimeSpk.toLocaleString("id-ID")}
           />
           <DetailRow

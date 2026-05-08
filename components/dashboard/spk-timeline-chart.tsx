@@ -127,6 +127,42 @@ function getBarColor(status: TimelineState) {
   return "#3b82f6";
 }
 
+function getStatusLabel(status: TimelineState) {
+  if (status === "COMPLETED") return "Completed";
+  if (status === "DELAYED") return "Delayed";
+  if (status === "CANCELLED") return "Cancelled";
+  return "In Progress";
+}
+
+function formatDayText(days: number) {
+  const absoluteDays = Math.abs(days);
+  return `${absoluteDays.toLocaleString("id-ID")} day${
+    absoluteDays === 1 ? "" : "s"
+  }`;
+}
+
+function getTimelineMessage(item: PreparedTimelineItem) {
+  if (item.status === "COMPLETED" || item.status === "CANCELLED") {
+    return null;
+  }
+
+  if (!item.selesaiTarget) {
+    return null;
+  }
+
+  const daysFromToday = diffDays(startOfDay(new Date()), item.selesaiTarget);
+
+  if (item.status === "DELAYED" || daysFromToday < 0) {
+    return `${formatDayText(daysFromToday)} passed`;
+  }
+
+  if (daysFromToday === 0) {
+    return "Due today";
+  }
+
+  return `${formatDayText(daysFromToday)} remaining`;
+}
+
 function CustomTooltip({
   active,
   payload,
@@ -138,6 +174,7 @@ function CustomTooltip({
 
   const item = payload[0]?.payload;
   if (!item) return null;
+  const timelineMessage = getTimelineMessage(item);
 
   return (
     <div
@@ -177,15 +214,15 @@ function CustomTooltip({
 
         <div className="flex justify-between gap-2">
           <span>Status</span>
-          <span className="text-right">{item.status}</span>
+          <span className="text-right">{getStatusLabel(item.status)}</span>
         </div>
 
-        <div className="mt-2 flex justify-between gap-2 border-t pt-2">
-          <span>Range</span>
-          <span className="text-right">
-            {item.startOffset}d to {item.endOffset}d
-          </span>
-        </div>
+        {timelineMessage ? (
+          <div className="mt-2 flex justify-between gap-2 border-t pt-2">
+            <span>Timeline</span>
+            <span className="text-right">{timelineMessage}</span>
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -376,7 +413,9 @@ export function SpkTimelineChart({ data }: SpkTimelineChartProps) {
       </div>
 
       <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-        <span className="rounded-full border px-2 py-1">Blue: active</span>
+        <span className="rounded-full border px-2 py-1">
+          Blue: in progress
+        </span>
         <span className="rounded-full border px-2 py-1">Red: delayed</span>
         <span className="rounded-full border px-2 py-1">Green: completed</span>
         <span className="rounded-full border px-2 py-1">Grey: cancelled</span>
