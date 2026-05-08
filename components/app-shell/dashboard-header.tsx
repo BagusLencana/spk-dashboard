@@ -32,6 +32,7 @@ import {
 import { cn } from "@/lib/utils";
 import { logout } from "@/app/actions/logout";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { DashboardGlobalSearch } from "@/components/app-shell/dashboard-global-search";
 
 type HeaderUser = {
   name: string | null;
@@ -297,6 +298,8 @@ export function DashboardHeader({
         </div>
 
         <div className="flex items-center gap-2">
+          {user ? <DashboardGlobalSearch /> : null}
+
           {/* <Button variant="outline" size="icon" className="rounded-full">
             <Search className="h-4 w-4" />
             <span className="sr-only">Search</span>
