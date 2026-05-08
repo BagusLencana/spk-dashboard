@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { LayoutDashboard, Database, Users, FileText, History } from "lucide-react";
+import {
+  LayoutDashboard,
+  Database,
+  Users,
+  FileText,
+  History,
+  Settings,
+} from "lucide-react";
 import { SidebarLink } from "@/components/app-shell/sidebar-link";
 
 export async function Sidebar() {
@@ -76,6 +83,13 @@ export async function Sidebar() {
 
           <SidebarLink href="/logs" icon={<History className="h-4 w-4" />}>
             Logs
+          </SidebarLink>
+
+          <SidebarLink
+            href="/settings"
+            icon={<Settings className="h-4 w-4" />}
+          >
+            Settings
           </SidebarLink>
         </div>
       </div>

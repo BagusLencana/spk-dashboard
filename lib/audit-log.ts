@@ -7,7 +7,8 @@ type AuditEntity =
   | "Department"
   | "Contract"
   | "SPK"
-  | "SPK Update";
+  | "SPK Update"
+  | "User";
 
 type AuditLogInput = {
   action: AuditAction;
