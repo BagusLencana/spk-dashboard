@@ -169,6 +169,20 @@ export function DashboardHeader({
                         </Link>
 
                         <Link
+                          href="/dashboard/field/jatibarang"
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-muted",
+                            pathname === "/dashboard/field/jatibarang"
+                              ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <LayoutDashboard className="h-4 w-4 shrink-0" />
+                          <span>Field Jatibarang</span>
+                        </Link>
+
+                        <Link
                           href="/dashboard/field/ogt"
                           onClick={() => setOpen(false)}
                           className={cn(
@@ -180,6 +194,20 @@ export function DashboardHeader({
                         >
                           <LayoutDashboard className="h-4 w-4 shrink-0" />
                           <span>Field OGT</span>
+                        </Link>
+
+                        <Link
+                          href="/dashboard/field/tambun"
+                          onClick={() => setOpen(false)}
+                          className={cn(
+                            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all hover:bg-muted",
+                            pathname === "/dashboard/field/tambun"
+                              ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <LayoutDashboard className="h-4 w-4 shrink-0" />
+                          <span>Field Tambun</span>
                         </Link>
                       </CollapsibleContent>
                     </Collapsible>

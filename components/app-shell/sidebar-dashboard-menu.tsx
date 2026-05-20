@@ -19,8 +19,16 @@ const dashboardLinks = [
     label: "Field Subang",
   },
   {
+    href: "/dashboard/field/jatibarang",
+    label: "Field Jatibarang",
+  },
+  {
     href: "/dashboard/field/ogt",
     label: "Field OGT",
+  },
+  {
+    href: "/dashboard/field/tambun",
+    label: "Field Tambun",
   },
 ];
 
