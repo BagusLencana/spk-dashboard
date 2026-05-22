@@ -312,22 +312,21 @@ export default async function ContractDashboardDetailPage({
               </span>
             </div>
 
+            {/* Completion Date */}
+            <div className="flex items-center justify-between gap-4 border-b pb-3">
+              <span className="text-sm text-muted-foreground">Completion</span>
+              <span className="text-right font-medium">
+                {formatDate(contract.startDate)} -{" "}
+                {formatDate(contract.completionDate)}
+              </span>
+            </div>
+
             {/* Period */}
             <div className="flex items-center justify-between gap-4 border-b pb-3">
               <span className="text-sm text-muted-foreground">Period</span>
               <span className="text-right font-medium">
                 {formatDate(contract.startDate)} -{" "}
                 {formatDate(contract.endDate)}
-              </span>
-            </div>
-
-            {/* Completion Date */}
-            <div className="flex items-center justify-between gap-4 border-b pb-3">
-              <span className="text-sm text-muted-foreground">
-                Target Completion
-              </span>
-              <span className="text-right font-medium">
-                {formatDate(contract.completionDate)}
               </span>
             </div>
           </CardContent>
