@@ -11,6 +11,7 @@ import {
   YAxis,
   ReferenceLine,
 } from "recharts";
+import type { LabelProps } from "recharts";
 
 import {
   ContractFinancialChartItem,
@@ -26,8 +27,9 @@ type TimelineItem = ContractTimelineChartItem & {
   departmentName: string;
 };
 
-const MIN_CHART_HEIGHT = 320;
-const ROW_HEIGHT = 32;
+const MIN_CHART_HEIGHT = 280;
+const MAX_CHART_HEIGHT = 760;
+const ROW_HEIGHT = 30;
 const Y_AXIS_WIDTH = 150;
 
 const CONTRACT_COLOR = "#818cf8";
@@ -84,7 +86,14 @@ function toChartNumber(value: unknown) {
   return 0;
 }
 
-function CurrencyLabel(props: any) {
+function getChartHeight(itemCount: number) {
+  return Math.min(
+    Math.max(itemCount * ROW_HEIGHT, MIN_CHART_HEIGHT),
+    MAX_CHART_HEIGHT,
+  );
+}
+
+function CurrencyLabel(props: LabelProps) {
   const x = toChartNumber(props.x);
   const y = toChartNumber(props.y);
   const width = toChartNumber(props.width);
@@ -112,7 +121,7 @@ export function ReportAllContractFinancialChart({
   title?: string;
 }) {
   const sortedData = sortByDepartmentAndContract(data);
-  const chartHeight = Math.max(MIN_CHART_HEIGHT, sortedData.length * ROW_HEIGHT);
+  const chartHeight = getChartHeight(sortedData.length);
 
   const chartData = sortedData.map((item) => ({
     ...item,
@@ -125,18 +134,25 @@ export function ReportAllContractFinancialChart({
   }));
 
   return (
-    <div className="border p-3">
+    <div className="report-chart-card border p-3">
+      <div className="report-print-spacer" aria-hidden="true" />
       <div className="mb-2 flex items-start justify-between gap-4">
         <h3 className="text-sm font-semibold">{title}</h3>
 
-        <div className="flex items-center gap-4 text-[11px]">
+        <div
+          className="report-chart-legend flex items-center gap-4 text-[11px]"
+          style={{ marginTop: 8, marginBottom: 10 }}
+        >
           <LegendItem color={CONTRACT_COLOR} label="Contract" />
           <LegendItem color={SPK_COLOR} label="SPK" />
           <LegendItem color={REALIZATION_COLOR} label="Realization" />
         </div>
       </div>
 
-      <div style={{ height: chartHeight }}>
+      <div
+        className="report-chart-body"
+        style={{ height: chartHeight, marginTop: 10 }}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
@@ -195,7 +211,7 @@ export function ReportAllContractTimelineChart({
   description?: string;
 }) {
   const sortedData = sortByDepartmentAndContract(data);
-  const chartHeight = Math.max(MIN_CHART_HEIGHT, sortedData.length * ROW_HEIGHT);
+  const chartHeight = getChartHeight(sortedData.length);
 
   const chartData = sortedData.map((item) => {
     const start = item.startDate ? new Date(item.startDate).getTime() : 0;
@@ -214,18 +230,25 @@ export function ReportAllContractTimelineChart({
   const xDomain: [number, number] = [minStart - 240 * DAY, maxEnd + 120 * DAY];
 
   return (
-    <div className="border p-3">
+    <div className="report-chart-card border p-3">
+      <div className="report-print-spacer" aria-hidden="true" />
       <div className="mb-2 flex items-start justify-between gap-4">
         <h3 className="text-sm font-semibold">{title}</h3>
 
-        <div className="flex items-center gap-4 text-[11px] text-gray-700">
+        <div
+          className="report-chart-legend flex items-center gap-4 text-[11px] text-gray-700"
+          style={{ marginTop: 8, marginBottom: 10 }}
+        >
           <LegendItem color={TIMELINE_COLOR} label="Contract Period" />
         </div>
       </div>
 
       <p className="mb-2 text-[11px] text-gray-600">{description}</p>
 
-      <div style={{ height: chartHeight }}>
+      <div
+        className="report-chart-body"
+        style={{ height: chartHeight, marginTop: 10 }}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}

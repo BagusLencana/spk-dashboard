@@ -1,14 +1,15 @@
 "use client";
 
 import {
-  BarChart,
   Bar,
+  BarChart,
   CartesianGrid,
+  LabelList,
+  ResponsiveContainer,
   XAxis,
   YAxis,
-  ResponsiveContainer,
-  LabelList,
 } from "recharts";
+import type { ReactNode } from "react";
 
 import { DepartmentComparisonItem } from "@/lib/dashboard";
 import { formatCurrencyChart } from "@/lib/format";
@@ -17,22 +18,44 @@ type Props = {
   data: DepartmentComparisonItem[];
 };
 
-const CHART_HEIGHT = 400; // smaller for print
+const MIN_CHART_HEIGHT = 280;
+const MAX_CHART_HEIGHT = 520;
+const ROW_HEIGHT = 58;
+const Y_AXIS_WIDTH = 90;
 
 const CONTRACT_COLOR = "#818cf8";
 const SPK_COLOR = "#10b981";
 const REALIZATION_COLOR = "#f59e0b";
 const CONTRACTS_COUNT_COLOR = "#3b82f6";
+const GRID_COLOR = "#d1d5db";
+const AXIS_COLOR = "#475569";
 
 function formatNumber(value: number) {
   return new Intl.NumberFormat("id-ID").format(value);
 }
 
+function ChartCard({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="report-chart-card border border-gray-300 bg-white p-4">
+      <div className="report-print-spacer" aria-hidden="true" />
+      <h3 className="mb-2 text-sm font-semibold">{title}</h3>
+
+      {children}
+    </div>
+  );
+}
+
 function LegendItem({ color, label }: { color: string; label: string }) {
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-1.5">
       <span
-        className="inline-block h-2 w-2 border border-gray-800"
+        className="inline-block h-2 w-2 border border-gray-700"
         style={{ backgroundColor: color }}
       />
       <span style={{ color }}>{label}</span>
@@ -40,43 +63,80 @@ function LegendItem({ color, label }: { color: string; label: string }) {
   );
 }
 
-export function ReportDashboardCharts({ data }: Props) {
+function ChartLegend({
+  items,
+}: {
+  items: Array<{ color: string; label: string }>;
+}) {
   return (
-    <div className="grid grid-cols-1 gap-4 print:break-inside-avoid">
-      {/* ===== Operational Chart ===== */}
-      <div className="border p-3">
-        <h3 className="mb-1 text-sm font-semibold">
-          Operational Distribution by Department
-        </h3>
+    <div
+      className="report-chart-legend mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px]"
+      style={{ marginTop: 0, marginBottom: 12 }}
+    >
+      {items.map((item) => (
+        <LegendItem key={item.label} color={item.color} label={item.label} />
+      ))}
+    </div>
+  );
+}
 
-        <div className="mb-2 flex items-center gap-4 text-[11px] text-gray-700">
-          <LegendItem color={CONTRACT_COLOR} label="Contract" />
+export function ReportDashboardCharts({ data }: Props) {
+  const chartHeight = Math.min(
+    Math.max(data.length * ROW_HEIGHT, MIN_CHART_HEIGHT),
+    MAX_CHART_HEIGHT,
+  );
+  const sortedData = [...data].sort((a, b) => {
+    const fieldCompare = a.fieldArea.localeCompare(b.fieldArea);
+    if (fieldCompare !== 0) return fieldCompare;
+    return a.name.localeCompare(b.name);
+  });
 
-          <LegendItem color={SPK_COLOR} label="SPK" />
-        </div>
+  return (
+    <div className="grid grid-cols-1 gap-4 print-large-group">
+      <ChartCard
+        title="Operational Distribution by Department"
+      >
+        <ChartLegend
+          items={[
+            { color: CONTRACTS_COUNT_COLOR, label: "Contracts" },
+            { color: SPK_COLOR, label: "SPK" },
+          ]}
+        />
 
-        <div style={{ height: CHART_HEIGHT }}>
+        <div
+          className="report-chart-body"
+          style={{ height: chartHeight, marginTop: 10 }}
+        >
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-
+            <BarChart
+              data={sortedData}
+              layout="vertical"
+              margin={{ top: 8, right: 40, left: 12, bottom: 8 }}
+              barCategoryGap={22}
+            >
+              <CartesianGrid
+                stroke={GRID_COLOR}
+                strokeDasharray="3 3"
+                horizontal={false}
+              />
               <XAxis
                 type="number"
                 tickFormatter={formatNumber}
-                tick={{ fontSize: 10 }}
+                tick={{ fill: AXIS_COLOR, fontSize: 10 }}
+                axisLine={{ stroke: AXIS_COLOR }}
+                tickLine={false}
               />
-
               <YAxis
                 type="category"
                 dataKey="name"
-                width={70}
-                tick={{ fontSize: 10 }}
+                width={Y_AXIS_WIDTH}
+                tick={{ fill: AXIS_COLOR, fontSize: 10 }}
+                axisLine={false}
+                tickLine={false}
               />
-
-              {/* ❌ NO TOOLTIP FOR PRINT */}
-
               <Bar
                 dataKey="totalContracts"
+                name="Contracts"
                 fill={CONTRACTS_COUNT_COLOR}
                 barSize={8}
               >
@@ -86,50 +146,65 @@ export function ReportDashboardCharts({ data }: Props) {
                   fontSize={9}
                 />
               </Bar>
-
-              <Bar dataKey="totalSpk" fill={SPK_COLOR} barSize={8}>
+              <Bar
+                dataKey="totalSpk"
+                name="SPK"
+                fill={SPK_COLOR}
+                barSize={8}
+              >
                 <LabelList dataKey="totalSpk" position="right" fontSize={9} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
-      </div>
+      </ChartCard>
 
-      {/* ===== Financial Chart ===== */}
-      <div className="border p-3">
-        <h3 className="mb-1 text-sm font-semibold">
-          Financial Distribution by Department
-        </h3>
+      <ChartCard
+        title="Financial Distribution by Department"
+      >
+        <ChartLegend
+          items={[
+            { color: CONTRACT_COLOR, label: "Contract Value" },
+            { color: SPK_COLOR, label: "SPK" },
+            { color: REALIZATION_COLOR, label: "Realization" },
+          ]}
+        />
 
-        <div className="mb-2 flex items-center gap-4 text-[11px] text-gray-700">
-          <LegendItem color={CONTRACT_COLOR} label="Contract" />
-          <LegendItem color={SPK_COLOR} label="SPK" />
-          <LegendItem color={REALIZATION_COLOR} label="Realization" />
-        </div>
-
-        <div style={{ height: CHART_HEIGHT }}>
+        <div
+          className="report-chart-body"
+          style={{ height: chartHeight, marginTop: 10 }}
+        >
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-
+            <BarChart
+              data={sortedData}
+              layout="vertical"
+              margin={{ top: 8, right: 84, left: 12, bottom: 8 }}
+              barCategoryGap={22}
+            >
+              <CartesianGrid
+                stroke={GRID_COLOR}
+                strokeDasharray="3 3"
+                horizontal={false}
+              />
               <XAxis
                 type="number"
                 tickFormatter={formatCurrencyChart}
-                tick={{ fontSize: 10 }}
+                tick={{ fill: AXIS_COLOR, fontSize: 10 }}
+                axisLine={{ stroke: AXIS_COLOR }}
+                tickLine={false}
                 domain={[0, (dataMax: number) => dataMax * 1.15]}
               />
-
               <YAxis
                 type="category"
                 dataKey="name"
-                width={70}
-                tick={{ fontSize: 10 }}
+                width={Y_AXIS_WIDTH}
+                tick={{ fill: AXIS_COLOR, fontSize: 10 }}
+                axisLine={false}
+                tickLine={false}
               />
-
-              {/* ❌ NO TOOLTIP */}
-
               <Bar
                 dataKey="totalContractValue"
+                name="Contract Value"
                 fill={CONTRACT_COLOR}
                 barSize={8}
               >
@@ -142,8 +217,12 @@ export function ReportDashboardCharts({ data }: Props) {
                   }
                 />
               </Bar>
-
-              <Bar dataKey="totalSpkValue" fill={SPK_COLOR} barSize={6}>
+              <Bar
+                dataKey="totalSpkValue"
+                name="SPK Value"
+                fill={SPK_COLOR}
+                barSize={8}
+              >
                 <LabelList
                   dataKey="totalSpkValue"
                   position="right"
@@ -153,11 +232,11 @@ export function ReportDashboardCharts({ data }: Props) {
                   }
                 />
               </Bar>
-
               <Bar
                 dataKey="totalRealization"
+                name="Realization"
                 fill={REALIZATION_COLOR}
-                barSize={4}
+                barSize={8}
               >
                 <LabelList
                   dataKey="totalRealization"
@@ -171,7 +250,7 @@ export function ReportDashboardCharts({ data }: Props) {
             </BarChart>
           </ResponsiveContainer>
         </div>
-      </div>
+      </ChartCard>
     </div>
   );
 }

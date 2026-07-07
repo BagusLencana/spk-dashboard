@@ -116,11 +116,131 @@
   main {
     background: #ffffff !important;
   }
+  .report-page {
+    width: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .print-section {
+    position: relative;
+    padding-top: 0;
+    padding-bottom: 10px;
+    margin-top: 10px;
+    margin-bottom: 14px;
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+  .print-section.print\:break-before-page,
   .print\:break-before-page {
     break-before: page;
+    page-break-before: always;
+    padding-top: 0 !important;
+  }
+  .report-print-spacer {
+    display: none !important;
+    height: 0;
+    min-height: 0;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .print\:break-before-page > .report-print-spacer:first-child {
+    display: block !important;
+    height: 12px;
+    min-height: 12px;
+  }
+  .report-chart-card > .report-print-spacer:first-child {
+    display: block !important;
+    height: 8px;
+    min-height: 8px;
+  }
+  .report-chart-card,
+  .report-kpi-card {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .report-table-block,
+  .report-chart-section,
+  .report-field-section,
+  .print-large-group {
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+  .report-chart-card {
+    margin-top: 10px;
+    padding-top: 10px !important;
+  }
+  .report-field-heading,
+  .report-chart-card h3,
+  .report-section h2,
+  .report-section h3 {
+    page-break-after: avoid;
+    break-after: avoid;
+    margin-top: 0 !important;
+    margin-bottom: 10px !important;
+    padding-top: 0 !important;
+    line-height: 1.35 !important;
+  }
+  .report-section p,
+  .report-chart-card p {
+    line-height: 1.45;
+  }
+  .report-chart-legend {
+    margin-top: 8px !important;
+    margin-bottom: 10px !important;
+  }
+  .report-chart-body {
+    margin-top: 10px !important;
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+  .report-table {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+  .report-table th,
+  .report-table td {
+    padding: 7px !important;
+  }
+  .report-table thead {
+    display: table-header-group;
+  }
+  .report-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .report-print-footer {
+    position: fixed;
+    right: 0;
+    bottom: -7mm;
+    left: 0;
+    display: block !important;
+    border-top: 1px solid #d1d5db;
+    padding-top: 3px;
+    text-align: center;
+    font-size: 9px;
+    color: #6b7280;
+    background: #ffffff;
   }
   .recharts-wrapper {
-    break-inside: avoid;
+    break-inside: auto;
+    page-break-inside: auto;
+    margin-top: 0 !important;
+  }
+  .recharts-surface {
+    overflow: visible;
+  }
+}
+
+@media screen {
+  .report-print-footer {
+    display: none;
+  }
+  .report-print-spacer {
+    display: none;
   }
 }
 @layer base {
