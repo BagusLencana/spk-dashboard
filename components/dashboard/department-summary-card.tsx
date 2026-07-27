@@ -7,10 +7,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { DepartmentDashboardSummary } from "@/lib/dashboard";
+import {
+  DepartmentDashboardSummary,
+  type DashboardScope,
+} from "@/lib/dashboard";
 
 type DepartmentSummaryCardProps = {
   item: DepartmentDashboardSummary;
+  scope?: DashboardScope;
 };
 
 function formatCurrency(value: number) {
@@ -21,7 +25,10 @@ function formatCurrency(value: number) {
   }).format(value);
 }
 
-export function DepartmentSummaryCard({ item }: DepartmentSummaryCardProps) {
+export function DepartmentSummaryCard({
+  item,
+  scope = "current",
+}: DepartmentSummaryCardProps) {
   return (
     <Card className="border-border/60 shadow-sm">
       <CardHeader className="space-y-1">
@@ -78,7 +85,13 @@ export function DepartmentSummaryCard({ item }: DepartmentSummaryCardProps) {
 
       <CardFooter>
         <Button asChild className="w-full">
-          <Link href={`/dashboard/${item.slug}`}>View Department Detail</Link>
+          <Link
+            href={`/dashboard/${item.slug}${
+              scope === "archived" ? "?view=archived" : ""
+            }`}
+          >
+            View Department Detail
+          </Link>
         </Button>
       </CardFooter>
     </Card>

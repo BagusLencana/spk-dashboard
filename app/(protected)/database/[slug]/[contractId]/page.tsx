@@ -165,9 +165,28 @@ export default async function ContractDetailPage({
         spk.noSpk.toLowerCase().includes(normalizedSpkQuery),
       )
     : contract.spks;
+  const isArchived = contract.lifecycle === "ARCHIVED";
 
   return (
     <div className="space-y-6">
+      {isArchived ? (
+        <div className="rounded-lg border border-slate-300 bg-slate-100 p-4 text-sm text-slate-800">
+          <p className="font-semibold">Archived contract — read-only</p>
+          <p className="mt-1">
+            Archived {formatDate(contract.archivedAt)}
+            {contract.archivedByName
+              ? ` by ${contract.archivedByName}`
+              : ""}
+            .
+          </p>
+          {contract.archiveReason ? (
+            <p className="mt-2">
+              <span className="font-medium">Reason:</span>{" "}
+              {contract.archiveReason}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <div className="text-sm text-muted-foreground">
@@ -293,11 +312,13 @@ export default async function ContractDetailPage({
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>SPK List</CardTitle>
 
-          <AddSpkDialog
-            contractId={contract.id}
-            departmentId={department.id}
-            departmentSlug={department.slug}
-          />
+          {!isArchived ? (
+            <AddSpkDialog
+              contractId={contract.id}
+              departmentId={department.id}
+              departmentSlug={department.slug}
+            />
+          ) : null}
         </CardHeader>
 
         <CardContent className="space-y-4">
@@ -344,7 +365,7 @@ export default async function ContractDetailPage({
                           colSpan={10}
                           className="h-24 text-center text-muted-foreground"
                         >
-                          No SPK found for "{spkQuery}".
+                          No SPK found for &quot;{spkQuery}&quot;.
                         </TableCell>
                       </TableRow>
                     ) : (
@@ -369,7 +390,7 @@ export default async function ContractDetailPage({
                           <TableCell>{formatDate(spk.selesaiActual)}</TableCell>
                           <TableCell className="sticky right-0 z-10 bg-card text-right shadow-[-8px_0_12px_-12px_rgba(0,0,0,0.35)]">
                             <div className="flex justify-end gap-2">
-                              <EditSpkDialog
+                              {!isArchived ? <EditSpkDialog
                                 spk={{
                                   id: spk.id,
                                   noSpk: spk.noSpk,
@@ -387,14 +408,14 @@ export default async function ContractDetailPage({
                                 }}
                                 departmentSlug={department.slug}
                                 contractId={contract.id}
-                              />
+                              /> : null}
 
-                              <DeleteSpkDialog
+                              {!isArchived ? <DeleteSpkDialog
                                 spkId={spk.id}
                                 spkTitle={spk.judulSpk}
                                 departmentSlug={department.slug}
                                 contractId={contract.id}
-                              />
+                              /> : null}
                             </div>
                           </TableCell>
                         </TableRow>

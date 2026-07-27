@@ -272,12 +272,10 @@ function getTimelineInfo(spk: {
 export default async function SpkDetailPage({ params }: PageProps) {
   const { slug, contractId, spkId } = await params;
   const currentUser = await getCurrentUser();
-  const canManageUpdates =
+  const hasUpdatePermission =
     currentUser?.role === "ADMIN" || currentUser?.role === "SUPERADMIN";
 
-  let errorMessage: string | null = null;
-
-  const spk = await prisma.sPK
+  const { spk, errorMessage } = await prisma.sPK
     .findFirst({
       where: {
         id: spkId,
@@ -307,13 +305,19 @@ export default async function SpkDetailPage({ params }: PageProps) {
         },
       },
     })
+    .then((data) => ({
+      spk: data,
+      errorMessage: null as string | null,
+    }))
     .catch((error) => {
       console.error("SPK detail page error:", error);
-      errorMessage = getDatabaseErrorMessage(
-        error,
-        "Failed to load SPK detail.",
-      );
-      return null;
+      return {
+        spk: null,
+        errorMessage: getDatabaseErrorMessage(
+          error,
+          "Failed to load SPK detail.",
+        ),
+      };
     });
 
   if (errorMessage) {
@@ -338,6 +342,8 @@ export default async function SpkDetailPage({ params }: PageProps) {
     notFound();
   }
 
+  const isArchived = spk.contract.lifecycle === "ARCHIVED";
+  const canManageUpdates = hasUpdatePermission && !isArchived;
   const isCancelled = spk.statusSpk === "CANCELLED";
   const nilaiSpk = Number(spk.nilaiSpk);
   const totalRealization = Number(spk.realisasiAktual);
@@ -370,14 +376,16 @@ export default async function SpkDetailPage({ params }: PageProps) {
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <Link
-            href="/dashboard"
+            href={`/dashboard${isArchived ? "?view=archived" : ""}`}
             className="transition-colors hover:text-foreground"
           >
             Dashboard
           </Link>
           <span>/</span>
           <Link
-            href={`/dashboard/${spk.contract.department.slug}`}
+            href={`/dashboard/${spk.contract.department.slug}${
+              isArchived ? "?view=archived" : ""
+            }`}
             className="transition-colors hover:text-foreground"
           >
             {spk.contract.department.name}
@@ -400,6 +408,12 @@ export default async function SpkDetailPage({ params }: PageProps) {
             </h1>
 
             <div className="flex flex-wrap items-center gap-2">
+              {isArchived ? (
+                <Badge className="border-slate-600 bg-slate-700 text-white">
+                  Archived
+                </Badge>
+              ) : null}
+
               <Badge
                 variant="outline"
                 className={getStatusBadgeClass(spk.statusSpk)}
@@ -424,6 +438,31 @@ export default async function SpkDetailPage({ params }: PageProps) {
           </div>
         </div>
       </div>
+
+      {isArchived ? (
+        <Alert className="border-slate-300 bg-slate-100 text-slate-900 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-100">
+          <AlertTitle>Archived contract — read-only SPK</AlertTitle>
+          <AlertDescription>
+            <span className="block">
+              This SPK belongs to archived contract{" "}
+              {spk.contract.contractNo}. It remains available as historical
+              data, but operational updates are disabled.
+            </span>
+            <span className="mt-2 block">
+              Archived {formatDate(spk.contract.archivedAt)}
+              {spk.contract.archivedByName
+                ? ` by ${spk.contract.archivedByName}`
+                : ""}
+              .
+            </span>
+            {spk.contract.archiveReason ? (
+              <span className="mt-1 block">
+                Reason: {spk.contract.archiveReason}
+              </span>
+            ) : null}
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
       {isCancelled ? (
         <Alert className="border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-100">

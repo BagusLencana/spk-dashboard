@@ -17,6 +17,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 type AddContractDialogProps = {
@@ -30,7 +37,9 @@ export function AddContractDialog({
 }: AddContractDialogProps) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
+
   const [open, setOpen] = useState(false);
+  const [lifecycle, setLifecycle] = useState("ACTIVE");
   const [isPending, startTransition] = useTransition();
 
   function handleSubmit(formData: FormData) {
@@ -43,6 +52,7 @@ export function AddContractDialog({
       if (result.success) {
         toast.success(result.message);
         formRef.current?.reset();
+        setLifecycle("ACTIVE");
         setOpen(false);
         router.refresh();
         return;
@@ -123,6 +133,24 @@ export function AddContractDialog({
             <div className="space-y-2">
               <Label htmlFor="completionDate">Completion Date</Label>
               <Input id="completionDate" name="completionDate" type="date" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lifecycle">Contract Status</Label>
+
+              <input type="hidden" name="lifecycle" value={lifecycle} />
+
+              <Select value={lifecycle} onValueChange={setLifecycle}>
+                <SelectTrigger id="lifecycle">
+                  <SelectValue placeholder="Select contract status" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  <SelectItem value="ACTIVE">Active</SelectItem>
+                  <SelectItem value="COMPLETED">Completed</SelectItem>
+                  <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-2">

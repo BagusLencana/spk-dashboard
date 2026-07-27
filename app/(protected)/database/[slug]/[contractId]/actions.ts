@@ -21,6 +21,15 @@ function parseNumber(value: FormDataEntryValue | null) {
   return Number(value);
 }
 
+async function isArchivedContract(contractId: string) {
+  const contract = await prisma.contract.findUnique({
+    where: { id: contractId },
+    select: { lifecycle: true },
+  });
+
+  return contract?.lifecycle === "ARCHIVED";
+}
+
 export async function createSpkAction(
   prevState: ActionState,
   formData: FormData,
@@ -61,6 +70,13 @@ export async function createSpkAction(
       return {
         success: false,
         message: "Please complete the required fields.",
+      };
+    }
+
+    if (await isArchivedContract(contractId)) {
+      return {
+        success: false,
+        message: "Archived contracts are read-only. Restore it before adding an SPK.",
       };
     }
 
@@ -171,6 +187,13 @@ export async function updateSpkAction(
       };
     }
 
+    if (await isArchivedContract(contractId)) {
+      return {
+        success: false,
+        message: "Archived contracts are read-only. Restore it before editing an SPK.",
+      };
+    }
+
     if (!mulai) {
       return {
         success: false,
@@ -252,6 +275,13 @@ export async function deleteSpkAction(
       return {
         success: false,
         message: "Invalid request.",
+      };
+    }
+
+    if (await isArchivedContract(contractId)) {
+      return {
+        success: false,
+        message: "Archived contracts are read-only. Restore it before deleting an SPK.",
       };
     }
 

@@ -27,6 +27,15 @@ const validStatuses = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"] as const;
 
 const validPriorities = ["LOW", "MEDIUM", "HIGH", "CRITICAL"] as const;
 
+async function isArchivedContract(contractId: string) {
+  const contract = await prisma.contract.findUnique({
+    where: { id: contractId },
+    select: { lifecycle: true },
+  });
+
+  return contract?.lifecycle === "ARCHIVED";
+}
+
 export async function createSpkUpdateAction(
   _prevState: ActionState,
   formData: FormData,
@@ -54,6 +63,13 @@ export async function createSpkUpdateAction(
     return {
       success: false,
       error: "Missing SPK reference.",
+    };
+  }
+
+  if (await isArchivedContract(contractId)) {
+    return {
+      success: false,
+      error: "Archived contracts are read-only.",
     };
   }
 
@@ -190,6 +206,13 @@ export async function updateSpkUpdateAction(
     };
   }
 
+  if (await isArchivedContract(contractId)) {
+    return {
+      success: false,
+      error: "Archived contracts are read-only.",
+    };
+  }
+
   if (!title) {
     return {
       success: false,
@@ -312,6 +335,13 @@ export async function deleteSpkUpdateAction(
     return {
       success: false,
       error: "Missing update reference.",
+    };
+  }
+
+  if (await isArchivedContract(contractId)) {
+    return {
+      success: false,
+      error: "Archived contracts are read-only.",
     };
   }
 

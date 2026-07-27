@@ -10,11 +10,14 @@ import {
 import { OverviewCards } from "@/components/dashboard/overview-cards";
 import { DepartmentSummaryCard } from "@/components/dashboard/department-summary-card";
 import { DepartmentComparisonCharts } from "@/components/dashboard/department-comparison-charts";
+import { DashboardScopeSelector } from "@/components/dashboard/dashboard-scope-selector";
+import type { DashboardScope } from "@/lib/dashboard";
 
 type PageProps = {
   params: Promise<{
     field: string;
   }>;
+  searchParams?: Promise<{ view?: string }>;
 };
 
 const fieldMap = {
@@ -40,8 +43,13 @@ const fieldMap = {
   },
 } as const;
 
-export default async function FieldDashboardPage({ params }: PageProps) {
+export default async function FieldDashboardPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { field } = await params;
+  const scope: DashboardScope =
+    (await searchParams)?.view === "archived" ? "archived" : "current";
   const selectedField = fieldMap[field as keyof typeof fieldMap];
 
   if (!selectedField) {
@@ -49,9 +57,9 @@ export default async function FieldDashboardPage({ params }: PageProps) {
   }
 
   const [overview, departmentSummaries, comparisonData] = await Promise.all([
-    getFieldDashboardOverview(selectedField.fieldArea),
-    getFieldDepartmentDashboardSummaries(selectedField.fieldArea),
-    getFieldDepartmentComparisonData(selectedField.fieldArea),
+    getFieldDashboardOverview(selectedField.fieldArea, scope),
+    getFieldDepartmentDashboardSummaries(selectedField.fieldArea, scope),
+    getFieldDepartmentComparisonData(selectedField.fieldArea, scope),
   ]);
 
   return (
@@ -68,15 +76,32 @@ export default async function FieldDashboardPage({ params }: PageProps) {
           </p>
         </div>
 
-        <Link
-          href={`/report/${field}`}
-          target="_blank"
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted"
-        >
-          <Printer className="h-4 w-4" />
-          Print Report
-        </Link>
+        {scope === "current" ? (
+          <Link
+            href={`/report/${field}`}
+            target="_blank"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted"
+          >
+            <Printer className="h-4 w-4" />
+            Print Report
+          </Link>
+        ) : null}
       </section>
+
+      <DashboardScopeSelector
+        scope={scope}
+        basePath={`/dashboard/field/${field}`}
+      />
+
+      {scope === "archived" ? (
+        <section className="rounded-lg border border-slate-300 bg-slate-100 p-4 text-sm text-slate-800">
+          <p className="font-semibold">Archived historical dashboard</p>
+          <p className="mt-1">
+            These values include archived contracts under {selectedField.label}{" "}
+            only.
+          </p>
+        </section>
+      ) : null}
 
       <OverviewCards overview={overview} />
 
@@ -100,7 +125,11 @@ export default async function FieldDashboardPage({ params }: PageProps) {
         ) : (
           <div className="grid gap-4 xl:grid-cols-2">
             {departmentSummaries.map((item) => (
-              <DepartmentSummaryCard key={item.id} item={item} />
+              <DepartmentSummaryCard
+                key={item.id}
+                item={item}
+                scope={scope}
+              />
             ))}
           </div>
         )}

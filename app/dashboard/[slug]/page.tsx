@@ -15,15 +15,23 @@ import {
 } from "@/lib/dashboard";
 import { ContractSummaryTable } from "@/components/dashboard/contract-summary-table";
 import { SpkAttentionTable } from "@/components/dashboard/spk-attention-table";
+import { DashboardScopeSelector } from "@/components/dashboard/dashboard-scope-selector";
+import type { DashboardScope } from "@/lib/dashboard";
 
 type PageProps = {
   params: Promise<{
     slug: string;
   }>;
+  searchParams?: Promise<{ view?: string }>;
 };
 
-export default async function DepartmentDashboardPage({ params }: PageProps) {
+export default async function DepartmentDashboardPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { slug } = await params;
+  const scope: DashboardScope =
+    (await searchParams)?.view === "archived" ? "archived" : "current";
 
   const [
     summary,
@@ -33,12 +41,12 @@ export default async function DepartmentDashboardPage({ params }: PageProps) {
     contractSummaryData,
     spkAttentionData,
   ] = await Promise.all([
-    getDepartmentDetailSummary(slug),
-    getDepartmentContractStatusChartData(slug),
-    getDepartmentContractFinancialChartData(slug),
-    getDepartmentContractTimelineChartData(slug),
-    getDepartmentContractSummaryTableData(slug),
-    getDepartmentSpkAttentionTableData(slug),
+    getDepartmentDetailSummary(slug, scope),
+    getDepartmentContractStatusChartData(slug, scope),
+    getDepartmentContractFinancialChartData(slug, scope),
+    getDepartmentContractTimelineChartData(slug, scope),
+    getDepartmentContractSummaryTableData(slug, scope),
+    getDepartmentSpkAttentionTableData(slug, scope),
   ]);
 
   return (
@@ -46,7 +54,7 @@ export default async function DepartmentDashboardPage({ params }: PageProps) {
       <section className="space-y-3">
         <div className="text-sm text-muted-foreground">
           <Link
-            href="/dashboard"
+            href={`/dashboard${scope === "archived" ? "?view=archived" : ""}`}
             className="transition-colors hover:text-foreground hover:underline"
           >
             Dashboard
@@ -74,6 +82,21 @@ export default async function DepartmentDashboardPage({ params }: PageProps) {
           </div>
         </div>
       </section>
+
+      <DashboardScopeSelector
+        scope={scope}
+        basePath={`/dashboard/${slug}`}
+      />
+
+      {scope === "archived" ? (
+        <section className="rounded-lg border border-slate-300 bg-slate-100 p-4 text-sm text-slate-800">
+          <p className="font-semibold">Archived historical dashboard</p>
+          <p className="mt-1">
+            All cards and charts below use archived contracts only. Contract
+            drill-down pages are read-only.
+          </p>
+        </section>
+      ) : null}
 
       <DepartmentDetailCards summary={summary} />
 

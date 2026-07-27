@@ -2,6 +2,14 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { FieldArea } from "@prisma/client";
 
+export type DashboardScope = "current" | "archived";
+
+function getContractLifecycleWhere(scope: DashboardScope) {
+  return scope === "archived"
+    ? { lifecycle: "ARCHIVED" as const }
+    : { lifecycle: { not: "ARCHIVED" as const } };
+}
+
 export type DashboardOverview = {
   totalDepartments: number;
   totalContracts: number;
@@ -184,10 +192,13 @@ export function getSpkMonitoringStatus(spk: {
   return "ON_TIME" as const;
 }
 
-export async function getDashboardOverview(): Promise<DashboardOverview> {
+export async function getDashboardOverview(
+  scope: DashboardScope = "current",
+): Promise<DashboardOverview> {
   const departments = await prisma.department.findMany({
     include: {
       contracts: {
+        where: getContractLifecycleWhere(scope),
         include: {
           spks: {
             select: {
@@ -247,13 +258,16 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
   };
 }
 
-export async function getDepartmentDashboardSummaries(): Promise<
+export async function getDepartmentDashboardSummaries(
+  scope: DashboardScope = "current",
+): Promise<
   DepartmentDashboardSummary[]
 > {
   const departments = await prisma.department.findMany({
     orderBy: { name: "asc" },
     include: {
       contracts: {
+        where: getContractLifecycleWhere(scope),
         include: {
           spks: {
             select: {
@@ -314,13 +328,16 @@ export async function getDepartmentDashboardSummaries(): Promise<
   });
 }
 
-export async function getDepartmentComparisonData(): Promise<
+export async function getDepartmentComparisonData(
+  scope: DashboardScope = "current",
+): Promise<
   DepartmentComparisonItem[]
 > {
   const departments = await prisma.department.findMany({
     orderBy: { name: "asc" },
     include: {
       contracts: {
+        where: getContractLifecycleWhere(scope),
         include: {
           spks: {
             select: {
@@ -367,11 +384,13 @@ export async function getDepartmentComparisonData(): Promise<
 
 export async function getDepartmentDetailSummary(
   slug: string,
+  scope: DashboardScope = "current",
 ): Promise<DepartmentDetailSummary> {
   const department = await prisma.department.findUnique({
     where: { slug },
     include: {
       contracts: {
+        where: getContractLifecycleWhere(scope),
         include: {
           spks: {
             select: {
@@ -446,11 +465,13 @@ export async function getDepartmentDetailSummary(
 
 export async function getDepartmentContractStatusChartData(
   slug: string,
+  scope: DashboardScope = "current",
 ): Promise<ContractStatusChartItem[]> {
   const department = await prisma.department.findUnique({
     where: { slug },
     include: {
       contracts: {
+        where: getContractLifecycleWhere(scope),
         orderBy: { createdAt: "desc" },
         include: {
           spks: {
@@ -502,11 +523,13 @@ export async function getDepartmentContractStatusChartData(
 
 export async function getDepartmentContractFinancialChartData(
   slug: string,
+  scope: DashboardScope = "current",
 ): Promise<ContractFinancialChartItem[]> {
   const department = await prisma.department.findUnique({
     where: { slug },
     include: {
       contracts: {
+        where: getContractLifecycleWhere(scope),
         orderBy: { createdAt: "desc" },
         include: {
           spks: {
@@ -550,11 +573,13 @@ export async function getDepartmentContractFinancialChartData(
 
 export async function getDepartmentContractTimelineChartData(
   slug: string,
+  scope: DashboardScope = "current",
 ): Promise<ContractTimelineChartItem[]> {
   const department = await prisma.department.findUnique({
     where: { slug },
     include: {
       contracts: {
+        where: getContractLifecycleWhere(scope),
         orderBy: { createdAt: "desc" },
         select: {
           id: true,
@@ -584,11 +609,13 @@ export async function getDepartmentContractTimelineChartData(
 
 export async function getDepartmentContractSummaryTableData(
   slug: string,
+  scope: DashboardScope = "current",
 ): Promise<ContractSummaryTableItem[]> {
   const department = await prisma.department.findUnique({
     where: { slug },
     include: {
       contracts: {
+        where: getContractLifecycleWhere(scope),
         orderBy: { createdAt: "desc" },
         include: {
           spks: {
@@ -652,11 +679,13 @@ export async function getDepartmentContractSummaryTableData(
 
 export async function getDepartmentSpkAttentionTableData(
   slug: string,
+  scope: DashboardScope = "current",
 ): Promise<SpkAttentionTableItem[]> {
   const department = await prisma.department.findUnique({
     where: { slug },
     include: {
       contracts: {
+        where: getContractLifecycleWhere(scope),
         include: {
           spks: {
             select: {
@@ -747,11 +776,13 @@ type FieldAreaValue =
 
 export async function getFieldDashboardOverview(
   fieldArea: FieldAreaValue,
+  scope: DashboardScope = "current",
 ): Promise<DashboardOverview> {
   const departments = await prisma.department.findMany({
     where: { fieldArea },
     include: {
       contracts: {
+        where: getContractLifecycleWhere(scope),
         include: {
           spks: {
             select: {
@@ -809,12 +840,14 @@ export async function getFieldDashboardOverview(
 
 export async function getFieldDepartmentDashboardSummaries(
   fieldArea: FieldAreaValue,
+  scope: DashboardScope = "current",
 ): Promise<DepartmentDashboardSummary[]> {
   const departments = await prisma.department.findMany({
     where: { fieldArea },
     orderBy: { name: "asc" },
     include: {
       contracts: {
+        where: getContractLifecycleWhere(scope),
         include: {
           spks: {
             select: {
@@ -877,8 +910,12 @@ export async function getFieldDepartmentDashboardSummaries(
 
 export async function getFieldDepartmentComparisonData(
   fieldArea: FieldAreaValue,
+  scope: DashboardScope = "current",
 ): Promise<DepartmentComparisonItem[]> {
-  const summaries = await getFieldDepartmentDashboardSummaries(fieldArea);
+  const summaries = await getFieldDepartmentDashboardSummaries(
+    fieldArea,
+    scope,
+  );
 
   return summaries.map((item) => ({
     name: item.name,

@@ -25,7 +25,7 @@ model User {
 }
 
 model AuditLog {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   action      String
   entityType  String
   entityId    String?
@@ -36,8 +36,8 @@ model AuditLog {
   actorName   String?
   actorEmail  String?
   actorRole   UserRole?
-  createdAt   DateTime @default(now())
-  actor       User?    @relation("AuditLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  actor       User?     @relation("AuditLogActor", fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([createdAt])
   @@index([actorId])
@@ -50,7 +50,7 @@ model Department {
   name       String
   normalized String     @unique
   slug       String     @unique
-  fieldArea  FieldArea @default(OSF_ZONA_7)
+  fieldArea  FieldArea  @default(OSF_ZONA_7)
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
   contracts  Contract[]
@@ -60,26 +60,32 @@ model Department {
 }
 
 model Contract {
-  id             String     @id @default(cuid())
-  contractNo     String     @unique
-  title          String
-  vendorName     String?
-  startDate      DateTime?
-  endDate        DateTime?
-  contractValue  Decimal?   @db.Decimal(18, 2)
-  description    String?
-  departmentId   String
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
-  createdById    String?
-  createdByName  String?
-  updatedById    String?
-  updatedByName  String?
-  completionDate DateTime?
-  createdBy      User?      @relation("ContractCreatedBy", fields: [createdById], references: [id])
-  department     Department @relation(fields: [departmentId], references: [id])
-  updatedBy      User?      @relation("ContractUpdatedBy", fields: [updatedById], references: [id])
-  spks           SPK[]
+  id                     String             @id @default(cuid())
+  contractNo             String             @unique
+  title                  String
+  vendorName             String?
+  startDate              DateTime?
+  endDate                DateTime?
+  contractValue          Decimal?           @db.Decimal(18, 2)
+  description            String?
+  departmentId           String
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  createdById            String?
+  createdByName          String?
+  updatedById            String?
+  updatedByName          String?
+  completionDate         DateTime?
+  lifecycle              ContractLifecycle  @default(ACTIVE)
+  archivedAt             DateTime?
+  archivedById           String?
+  archivedByName         String?
+  archiveReason          String?
+  lifecycleBeforeArchive ContractLifecycle?
+  createdBy              User?              @relation("ContractCreatedBy", fields: [createdById], references: [id])
+  department             Department         @relation(fields: [departmentId], references: [id])
+  updatedBy              User?              @relation("ContractUpdatedBy", fields: [updatedById], references: [id])
+  spks                   SPK[]
 
   @@index([departmentId])
   @@index([title])
@@ -162,6 +168,13 @@ enum SPKStatus {
   COMPLETED
   DELAYED
   CANCELLED
+}
+
+enum ContractLifecycle {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  ARCHIVED
 }
 
 enum SPKUpdateCategory {

@@ -17,12 +17,21 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 const initialState = {
   success: false,
   message: "",
 };
+
+type EditableContractLifecycle = "ACTIVE" | "COMPLETED" | "CANCELLED";
 
 type EditContractDialogProps = {
   contract: {
@@ -35,6 +44,7 @@ type EditContractDialogProps = {
     endDate: Date | null;
     completionDate: Date | null;
     contractValue: string;
+    lifecycle: "ACTIVE" | "COMPLETED" | "CANCELLED" | "ARCHIVED";
   };
   departmentSlug: string;
 };
@@ -49,12 +59,22 @@ function formatDateInput(date: Date | null) {
   return `${year}-${month}-${day}`;
 }
 
+function getEditableLifecycle(
+  lifecycle: EditContractDialogProps["contract"]["lifecycle"],
+): EditableContractLifecycle {
+  return lifecycle === "ARCHIVED" ? "ACTIVE" : lifecycle;
+}
+
 export function EditContractDialog({
   contract,
   departmentSlug,
 }: EditContractDialogProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+
+  const [lifecycle, setLifecycle] = useState<EditableContractLifecycle>(
+    getEditableLifecycle(contract.lifecycle),
+  );
 
   const [state, formAction, pending] = useActionState(
     updateContractAction,
@@ -94,7 +114,16 @@ export function EditContractDialog({
   }, [state.success, state.message, router]);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+
+        if (nextOpen) {
+          setLifecycle(getEditableLifecycle(contract.lifecycle));
+        }
+      }}
+    >
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" type="button">
           Edit
@@ -112,6 +141,7 @@ export function EditContractDialog({
         <form action={formAction} className="space-y-5">
           <input type="hidden" name="contractId" value={contract.id} />
           <input type="hidden" name="departmentSlug" value={departmentSlug} />
+          <input type="hidden" name="lifecycle" value={lifecycle} />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -184,6 +214,29 @@ export function EditContractDialog({
                 type="date"
                 defaultValue={defaultCompletionDate}
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor={`lifecycle-${contract.id}`}>
+                Contract Status
+              </Label>
+
+              <Select
+                value={lifecycle}
+                onValueChange={(value) =>
+                  setLifecycle(value as EditableContractLifecycle)
+                }
+              >
+                <SelectTrigger id={`lifecycle-${contract.id}`}>
+                  <SelectValue placeholder="Select contract status" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  <SelectItem value="ACTIVE">Active</SelectItem>
+                  <SelectItem value="COMPLETED">Completed</SelectItem>
+                  <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-2">

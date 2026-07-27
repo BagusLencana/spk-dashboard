@@ -1,0 +1,15 @@
+DO $$
+BEGIN
+  CREATE TYPE "ContractLifecycle" AS ENUM ('ACTIVE', 'COMPLETED', 'CANCELLED', 'ARCHIVED');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END
+$$;
+
+ALTER TABLE "Contract"
+ADD COLUMN IF NOT EXISTS "lifecycle" "ContractLifecycle" NOT NULL DEFAULT 'ACTIVE',
+ADD COLUMN IF NOT EXISTS "archivedAt" TIMESTAMP(3),
+ADD COLUMN IF NOT EXISTS "archivedById" TEXT,
+ADD COLUMN IF NOT EXISTS "archivedByName" TEXT,
+ADD COLUMN IF NOT EXISTS "archiveReason" TEXT,
+ADD COLUMN IF NOT EXISTS "lifecycleBeforeArchive" "ContractLifecycle";

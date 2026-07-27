@@ -9,6 +9,8 @@ import {
 import { OverviewCards } from "@/components/dashboard/overview-cards";
 import { DepartmentSummaryCard } from "@/components/dashboard/department-summary-card";
 import { DepartmentComparisonCharts } from "@/components/dashboard/department-comparison-charts";
+import { DashboardScopeSelector } from "@/components/dashboard/dashboard-scope-selector";
+import type { DashboardScope } from "@/lib/dashboard";
 
 const fieldLabels: Record<string, string> = {
   OSF_ZONA_7: "OSF Zona 7",
@@ -26,11 +28,18 @@ const fieldOrder = [
   "FIELD_TAMBUN",
 ];
 
-export default async function DashboardPage() {
+type PageProps = {
+  searchParams?: Promise<{ view?: string }>;
+};
+
+export default async function DashboardPage({ searchParams }: PageProps) {
+  const scope: DashboardScope =
+    (await searchParams)?.view === "archived" ? "archived" : "current";
+
   const [overview, departmentSummaries, comparisonData] = await Promise.all([
-    getDashboardOverview(),
-    getDepartmentDashboardSummaries(),
-    getDepartmentComparisonData(),
+    getDashboardOverview(scope),
+    getDepartmentDashboardSummaries(scope),
+    getDepartmentComparisonData(scope),
   ]);
 
   const groupedDepartments = departmentSummaries.reduce(
@@ -71,15 +80,29 @@ export default async function DashboardPage() {
           </p>
         </div>
 
-        <Link
-          href="/report"
-          target="_blank"
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted"
-        >
-          <Printer className="h-4 w-4" />
-          Print Report
-        </Link>
+        {scope === "current" ? (
+          <Link
+            href="/report"
+            target="_blank"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors hover:bg-muted"
+          >
+            <Printer className="h-4 w-4" />
+            Print Report
+          </Link>
+        ) : null}
       </section>
+
+      <DashboardScopeSelector scope={scope} basePath="/dashboard" />
+
+      {scope === "archived" ? (
+        <section className="rounded-lg border border-slate-300 bg-slate-100 p-4 text-sm text-slate-800">
+          <p className="font-semibold">Archived historical dashboard</p>
+          <p className="mt-1">
+            These values include archived contracts only and are excluded from
+            current operational totals.
+          </p>
+        </section>
+      ) : null}
 
       <OverviewCards overview={overview} />
 
@@ -118,7 +141,11 @@ export default async function DashboardPage() {
 
                   <div className="grid gap-4 xl:grid-cols-2">
                     {departments.map((item) => (
-                      <DepartmentSummaryCard key={item.id} item={item} />
+                      <DepartmentSummaryCard
+                        key={item.id}
+                        item={item}
+                        scope={scope}
+                      />
                     ))}
                   </div>
                 </section>

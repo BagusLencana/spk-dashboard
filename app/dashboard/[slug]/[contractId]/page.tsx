@@ -243,6 +243,26 @@ export default async function ContractDashboardDetailPage({
 
   return (
     <div className="space-y-8">
+      {contract.lifecycle === "ARCHIVED" ? (
+        <div className="rounded-lg border border-slate-300 bg-slate-100 p-4 text-sm text-slate-800">
+          <p className="font-semibold">Archived contract dashboard</p>
+          <p className="mt-1">
+            This is a historical, read-only view. Archived{" "}
+            {contract.archivedAt ? formatDate(contract.archivedAt) : "-"}
+            {contract.archivedByName
+              ? ` by ${contract.archivedByName}`
+              : ""}
+            .
+          </p>
+          {contract.archiveReason ? (
+            <p className="mt-2">
+              <span className="font-medium">Reason:</span>{" "}
+              {contract.archiveReason}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       <section className="space-y-4">
         <div className="text-sm text-muted-foreground">
           <Link
