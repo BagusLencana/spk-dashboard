@@ -47,6 +47,27 @@ function formatCurrency(value: unknown) {
   }).format(Number(value));
 }
 
+function DocumentReference({ value }: { value: string | null }) {
+  const reference = value?.trim();
+
+  if (!reference) {
+    return (
+      <span className="inline-flex whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">
+        Not Yet
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className="inline-flex max-w-[180px] rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"
+      title={reference}
+    >
+      <span className="truncate">{reference}</span>
+    </span>
+  );
+}
+
 export default async function ContractDetailPage({
   params,
   searchParams,
@@ -336,7 +357,7 @@ export default async function ContractDetailPage({
 
               <div className="w-full rounded-md border">
                 <Table
-                  className="min-w-[1250px]"
+                  className="min-w-[1750px]"
                   containerClassName="max-h-[70vh] overflow-auto"
                 >
                   <TableHeader className="sticky top-0 z-30 bg-card shadow-sm">
@@ -349,6 +370,15 @@ export default async function ContractDetailPage({
                       <TableHead>Status</TableHead>
                       <TableHead>Nilai SPK</TableHead>
                       <TableHead>Realisasi</TableHead>
+                      <TableHead className="min-w-[150px]">
+                        Purchase Request
+                      </TableHead>
+                      <TableHead className="min-w-[150px]">
+                        Release Order
+                      </TableHead>
+                      <TableHead className="min-w-[170px]">
+                        Service Acceptance
+                      </TableHead>
                       <TableHead>Mulai</TableHead>
                       <TableHead>Selesai Target</TableHead>
                       <TableHead>Selesai Actual</TableHead>
@@ -362,7 +392,7 @@ export default async function ContractDetailPage({
                     {displayedSpks.length === 0 ? (
                       <TableRow>
                         <TableCell
-                          colSpan={10}
+                          colSpan={13}
                           className="h-24 text-center text-muted-foreground"
                         >
                           No SPK found for &quot;{spkQuery}&quot;.
@@ -384,6 +414,15 @@ export default async function ContractDetailPage({
                           <TableCell>{formatCurrency(spk.nilaiSpk)}</TableCell>
                           <TableCell>
                             {formatCurrency(spk.realisasiAktual)}
+                          </TableCell>
+                          <TableCell>
+                            <DocumentReference value={spk.purchaseRequest} />
+                          </TableCell>
+                          <TableCell>
+                            <DocumentReference value={spk.releaseOrder} />
+                          </TableCell>
+                          <TableCell>
+                            <DocumentReference value={spk.serviceAcceptance} />
                           </TableCell>
                           <TableCell>{formatDate(spk.mulai)}</TableCell>
                           <TableCell>{formatDate(spk.selesaiTarget)}</TableCell>
