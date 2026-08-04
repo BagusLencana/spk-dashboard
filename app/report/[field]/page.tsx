@@ -13,6 +13,7 @@ import {
   ReportAllContractTimelineChart,
 } from "@/components/report/report-all-contract-charts";
 import { ReportDashboardCharts } from "@/components/report/report-dashboard-charts";
+import { ReportContractDurationTable } from "@/components/report/report-contract-duration-table";
 import { getDepartmentSpkAttentionTableData } from "@/lib/dashboard";
 
 export const dynamic = "force-dynamic";
@@ -361,6 +362,8 @@ export default async function FieldReportPage({ params }: PageProps) {
         </p>
 
         <div className="space-y-6">
+          <ReportContractDurationTable data={allContractTimelineData} />
+
           <ReportAllContractFinancialChart data={allContractFinancialData} />
 
           <div className="print:break-before-page">
