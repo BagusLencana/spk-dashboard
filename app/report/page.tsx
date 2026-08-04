@@ -13,6 +13,7 @@ import {
 } from "@/components/report/report-all-contract-charts";
 
 import { ReportDashboardCharts } from "@/components/report/report-dashboard-charts";
+import { ReportContractDurationTable } from "@/components/report/report-contract-duration-table";
 
 export const dynamic = "force-dynamic";
 
@@ -699,6 +700,8 @@ export default async function ReportPage() {
               <h3 className="report-field-heading text-base font-semibold">
                 {fieldLabel}
               </h3>
+
+              <ReportContractDurationTable data={fieldTimelineData} />
 
               {fieldFinancialData.length > 0 ? (
                 <ReportAllContractFinancialChart
