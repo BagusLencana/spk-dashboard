@@ -11,20 +11,20 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-md rounded-2xl border bg-white p-6 shadow-sm">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold">Login</h1>
-          <p className="mt-1 text-sm text-gray-500">Sign in to your account.</p>
-        </div>
+    <div className="w-full rounded-2xl border bg-card p-6 text-card-foreground shadow-sm">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold">Login</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Sign in to your account.
+        </p>
+      </div>
 
-        <LoginForm />
+      <LoginForm />
 
-        <div className="mt-4 text-sm text-gray-500">
-          <Link href="/" className="hover:underline">
-            Back to home
-          </Link>
-        </div>
+      <div className="mt-4 text-sm text-muted-foreground">
+        <Link href="/" className="hover:underline">
+          Back to home
+        </Link>
       </div>
     </div>
   );
