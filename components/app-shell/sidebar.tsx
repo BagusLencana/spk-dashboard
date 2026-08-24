@@ -55,12 +55,14 @@ export function Sidebar({ user }: { user: SessionUser }) {
             </>
           ) : null}
 
-          <SidebarLink
-            href="/settings"
-            icon={<Settings className="h-4 w-4" />}
-          >
-            Settings
-          </SidebarLink>
+          {isAdmin ? (
+            <SidebarLink
+              href="/settings"
+              icon={<Settings className="h-4 w-4" />}
+            >
+              Settings
+            </SidebarLink>
+          ) : null}
         </div>
       </div>
     </aside>

@@ -13,6 +13,10 @@ export default async function SettingsPage() {
     redirect("/login");
   }
 
+  if (currentUser.role !== "ADMIN" && currentUser.role !== "SUPERADMIN") {
+    redirect("/dashboard");
+  }
+
   return (
     <div className="space-y-6 p-6">
       <div className="flex items-center gap-3">

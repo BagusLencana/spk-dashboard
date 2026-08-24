@@ -52,6 +52,7 @@ export function DashboardHeader({
   const [open, setOpen] = useState(false);
   const [dashboardOpen, setDashboardOpen] = useState(true);
   const pathname = usePathname();
+  const isAdmin = user?.role === "ADMIN" || user?.role === "SUPERADMIN";
 
   const databaseActive =
     pathname === "/database" || pathname.startsWith("/database/");
@@ -256,19 +257,21 @@ export function DashboardHeader({
                           <span>Logs</span>
                         </Link>
 
-                        <Link
-                          href="/settings"
-                          onClick={() => setOpen(false)}
-                          className={cn(
-                            "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all hover:bg-muted",
-                            settingsActive
-                              ? "bg-muted font-medium text-foreground"
-                              : "text-muted-foreground",
-                          )}
-                        >
-                          <Settings className="h-4 w-4 shrink-0" />
-                          <span>Settings</span>
-                        </Link>
+                        {isAdmin ? (
+                          <Link
+                            href="/settings"
+                            onClick={() => setOpen(false)}
+                            className={cn(
+                              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all hover:bg-muted",
+                              settingsActive
+                                ? "bg-muted font-medium text-foreground"
+                                : "text-muted-foreground",
+                            )}
+                          >
+                            <Settings className="h-4 w-4 shrink-0" />
+                            <span>Settings</span>
+                          </Link>
+                        ) : null}
                       </>
                     )}
 

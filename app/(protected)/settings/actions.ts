@@ -26,6 +26,14 @@ export async function changePassword(
     };
   }
 
+  if (currentUser.role !== "ADMIN" && currentUser.role !== "SUPERADMIN") {
+    return {
+      success: false,
+      message: null,
+      error: "You do not have permission to change this password.",
+    };
+  }
+
   const currentPassword = formData.get("currentPassword")?.toString() || "";
   const newPassword = formData.get("newPassword")?.toString() || "";
   const confirmPassword = formData.get("confirmPassword")?.toString() || "";
