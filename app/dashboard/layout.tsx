@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/auth";
 import { DashboardHeader } from "@/components/app-shell/dashboard-header";
 import { Sidebar } from "@/components/app-shell/sidebar";
+import { redirect } from "next/navigation";
 
 export default async function ProtectedLayout({
   children,
@@ -9,15 +10,19 @@ export default async function ProtectedLayout({
 }) {
   const user = await getCurrentUser();
 
+  if (!user) {
+    redirect("/login");
+  }
+
   return (
     <div className="min-h-screen bg-muted/30">
       <div className="flex min-h-screen">
-        <Sidebar />
+        <Sidebar user={user} />
 
         <div className="flex min-w-0 flex-1 flex-col">
           <DashboardHeader
             title="Dashboard"
-            subtitle="Public overview of Contract and SPK progress"
+            subtitle="Contract and SPK progress overview"
             user={user}
           />
 

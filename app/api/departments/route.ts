@@ -3,8 +3,26 @@ import {
   getDepartments,
   createDepartment,
 } from "@/lib/services/department-service";
+import { getCurrentUser } from "@/lib/auth";
+
+async function authorizeAdmin() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+
+  if (user.role !== "ADMIN" && user.role !== "SUPERADMIN") {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+  }
+
+  return null;
+}
 
 export async function GET() {
+  const authError = await authorizeAdmin();
+  if (authError) return authError;
+
   try {
     const data = await getDepartments();
     return NextResponse.json(data);
@@ -18,6 +36,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const authError = await authorizeAdmin();
+  if (authError) return authError;
+
   try {
     const body = await req.json();
     const name = String(body?.name ?? "");

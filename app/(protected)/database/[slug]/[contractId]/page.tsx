@@ -77,6 +77,11 @@ export default async function ContractDetailPage({
 
   let department;
   let contract;
+  let contractAudit: Array<{
+    action: string;
+    actorName: string | null;
+    actorEmail: string | null;
+  }> = [];
 
   try {
     department = await prisma.department.findUnique({
@@ -98,6 +103,18 @@ export default async function ContractDetailPage({
         departmentId: department.id,
       },
       include: {
+        createdBy: {
+          select: {
+            name: true,
+            email: true,
+          },
+        },
+        updatedBy: {
+          select: {
+            name: true,
+            email: true,
+          },
+        },
         department: {
           select: {
             id: true,
@@ -134,6 +151,24 @@ export default async function ContractDetailPage({
     if (!contract) {
       notFound();
     }
+
+    contractAudit = await prisma.auditLog.findMany({
+      where: {
+        entityType: "Contract",
+        entityId: contract.id,
+        action: {
+          in: ["CREATE", "UPDATE"],
+        },
+      },
+      orderBy: {
+        createdAt: "asc",
+      },
+      select: {
+        action: true,
+        actorName: true,
+        actorEmail: true,
+      },
+    });
   } catch (error) {
     console.error("Contract detail page error:", error);
     return (
@@ -187,6 +222,26 @@ export default async function ContractDetailPage({
       )
     : contract.spks;
   const isArchived = contract.lifecycle === "ARCHIVED";
+  const createAudit = contractAudit.find((entry) => entry.action === "CREATE");
+  const updateAudit = contractAudit.findLast(
+    (entry) => entry.action === "UPDATE",
+  );
+  const createdByLabel =
+    contract.createdByName ||
+    contract.createdBy?.name ||
+    contract.createdBy?.email ||
+    createAudit?.actorName ||
+    createAudit?.actorEmail ||
+    "-";
+  const updatedByLabel =
+    contract.updatedByName ||
+    contract.updatedBy?.name ||
+    contract.updatedBy?.email ||
+    updateAudit?.actorName ||
+    updateAudit?.actorEmail ||
+    createAudit?.actorName ||
+    createAudit?.actorEmail ||
+    "-";
 
   return (
     <div className="space-y-6">
@@ -286,12 +341,12 @@ export default async function ContractDetailPage({
 
             <div>
               <span className="font-medium">Created By:</span>{" "}
-              {contract.createdByName || "-"}
+              {createdByLabel}
             </div>
 
             <div>
               <span className="font-medium">Updated By:</span>{" "}
-              {contract.updatedByName || "-"}
+              {updatedByLabel}
             </div>
 
             <div className="sm:col-span-2">

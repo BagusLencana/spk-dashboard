@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { History } from "lucide-react";
+import { redirect } from "next/navigation";
 
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -36,6 +37,15 @@ function getActionBadgeClass(action: string) {
 
 export default async function LogsPage() {
   const currentUser = await getCurrentUser();
+
+  if (!currentUser) {
+    redirect("/login");
+  }
+
+  if (currentUser.role !== "ADMIN" && currentUser.role !== "SUPERADMIN") {
+    redirect("/dashboard");
+  }
+
   const logs = await prisma.auditLog.findMany({
     orderBy: {
       createdAt: "desc",
@@ -46,12 +56,12 @@ export default async function LogsPage() {
   return (
     <div className="min-h-screen bg-muted/30">
       <div className="flex min-h-screen">
-        <Sidebar />
+        <Sidebar user={currentUser} />
 
         <div className="flex min-w-0 flex-1 flex-col">
           <DashboardHeader
             title="Dashboard"
-            subtitle="Public overview of Contract and SPK progress"
+            subtitle="Contract and SPK progress overview"
             user={currentUser}
           />
 

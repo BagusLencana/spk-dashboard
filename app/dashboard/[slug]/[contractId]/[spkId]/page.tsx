@@ -788,14 +788,20 @@ export default async function SpkDetailPage({ params }: PageProps) {
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Created By</p>
               <p className="font-medium">
-                {spk.createdByName || spk.createdBy?.email || "-"}
+                {spk.createdByName ||
+                  spk.createdBy?.name ||
+                  spk.createdBy?.email ||
+                  "-"}
               </p>
             </div>
 
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground">Updated By</p>
               <p className="font-medium">
-                {spk.updatedByName || spk.updatedBy?.email || "-"}
+                {spk.updatedByName ||
+                  spk.updatedBy?.name ||
+                  spk.updatedBy?.email ||
+                  "-"}
               </p>
             </div>
 

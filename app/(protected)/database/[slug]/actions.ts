@@ -5,7 +5,7 @@ import { ContractLifecycle } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { getDatabaseErrorMessage } from "@/lib/database-error";
-import { getCurrentUser } from "@/lib/auth";
+import { requireCurrentUser } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/audit-log";
 
 type ContractActionState = {
@@ -40,7 +40,7 @@ export async function createContractAction(
   formData: FormData,
 ): Promise<ContractActionState> {
   try {
-    const currentUser = await getCurrentUser();
+    const currentUser = await requireCurrentUser();
 
     const departmentId = String(formData.get("departmentId") ?? "").trim();
     const departmentSlug = String(formData.get("departmentSlug") ?? "").trim();
@@ -171,10 +171,10 @@ export async function createContractAction(
         completionDate,
         contractValue,
         lifecycle,
-        createdById: currentUser?.id ?? null,
-        createdByName: currentUser?.name ?? currentUser?.email ?? null,
-        updatedById: currentUser?.id ?? null,
-        updatedByName: currentUser?.name ?? currentUser?.email ?? null,
+        createdById: currentUser.id,
+        createdByName: currentUser.name ?? currentUser.email,
+        updatedById: currentUser.id,
+        updatedByName: currentUser.name ?? currentUser.email,
       },
     });
 
@@ -184,7 +184,7 @@ export async function createContractAction(
       entityId: contract.id,
       entityLabel: contract.contractNo,
       description: `${
-        currentUser?.name ?? currentUser?.email ?? "Unknown user"
+        currentUser.name ?? currentUser.email
       } added contract ${contract.contractNo}`,
       href: `/database/${departmentSlug}/${contract.id}`,
       actor: currentUser,
@@ -213,7 +213,7 @@ export async function updateContractAction(
   formData: FormData,
 ): Promise<ContractActionState> {
   try {
-    const currentUser = await getCurrentUser();
+    const currentUser = await requireCurrentUser();
 
     const contractId = String(formData.get("contractId") ?? "").trim();
     const departmentSlug = String(formData.get("departmentSlug") ?? "").trim();
@@ -346,8 +346,8 @@ export async function updateContractAction(
         completionDate,
         contractValue,
         lifecycle,
-        updatedById: currentUser?.id ?? null,
-        updatedByName: currentUser?.name ?? currentUser?.email ?? null,
+        updatedById: currentUser.id,
+        updatedByName: currentUser.name ?? currentUser.email,
       },
     });
 
@@ -357,7 +357,7 @@ export async function updateContractAction(
       entityId: contract.id,
       entityLabel: contract.contractNo,
       description: `${
-        currentUser?.name ?? currentUser?.email ?? "Unknown user"
+        currentUser.name ?? currentUser.email
       } edited contract ${contract.contractNo}`,
       href: `/database/${departmentSlug}/${contract.id}`,
       actor: currentUser,
@@ -386,7 +386,7 @@ export async function archiveContractAction(
   formData: FormData,
 ): Promise<ContractActionState> {
   try {
-    const currentUser = await getCurrentUser();
+    const currentUser = await requireCurrentUser();
 
     const contractId = String(formData.get("contractId") ?? "").trim();
     const departmentSlug = String(formData.get("departmentSlug") ?? "").trim();
@@ -452,12 +452,12 @@ export async function archiveContractAction(
       data: {
         lifecycle: ContractLifecycle.ARCHIVED,
         archivedAt: new Date(),
-        archivedById: currentUser?.id ?? null,
-        archivedByName: currentUser?.name ?? currentUser?.email ?? null,
+        archivedById: currentUser.id,
+        archivedByName: currentUser.name ?? currentUser.email,
         archiveReason,
         lifecycleBeforeArchive: existingContract.lifecycle,
-        updatedById: currentUser?.id ?? null,
-        updatedByName: currentUser?.name ?? currentUser?.email ?? null,
+        updatedById: currentUser.id,
+        updatedByName: currentUser.name ?? currentUser.email,
       },
     });
 
@@ -467,7 +467,7 @@ export async function archiveContractAction(
       entityId: contract.id,
       entityLabel: contract.contractNo,
       description: `${
-        currentUser?.name ?? currentUser?.email ?? "Unknown user"
+        currentUser.name ?? currentUser.email
       } archived contract ${contract.contractNo}`,
       href: `/database/${departmentSlug}/${contract.id}`,
       actor: currentUser,
@@ -496,7 +496,7 @@ export async function restoreContractAction(
   formData: FormData,
 ): Promise<ContractActionState> {
   try {
-    const currentUser = await getCurrentUser();
+    const currentUser = await requireCurrentUser();
 
     const contractId = String(formData.get("contractId") ?? "").trim();
     const departmentSlug = String(formData.get("departmentSlug") ?? "").trim();
@@ -553,8 +553,8 @@ export async function restoreContractAction(
         archivedByName: null,
         archiveReason: null,
         lifecycleBeforeArchive: null,
-        updatedById: currentUser?.id ?? null,
-        updatedByName: currentUser?.name ?? currentUser?.email ?? null,
+        updatedById: currentUser.id,
+        updatedByName: currentUser.name ?? currentUser.email,
       },
     });
 
@@ -564,7 +564,7 @@ export async function restoreContractAction(
       entityId: contract.id,
       entityLabel: contract.contractNo,
       description: `${
-        currentUser?.name ?? currentUser?.email ?? "Unknown user"
+        currentUser.name ?? currentUser.email
       } restored contract ${contract.contractNo}`,
       href: `/database/${departmentSlug}/${contract.id}`,
       actor: currentUser,
@@ -593,7 +593,7 @@ export async function deleteContractAction(
   formData: FormData,
 ): Promise<ContractActionState> {
   try {
-    const currentUser = await getCurrentUser();
+    const currentUser = await requireCurrentUser();
 
     const contractId = String(formData.get("contractId") ?? "").trim();
     const departmentSlug = String(formData.get("departmentSlug") ?? "").trim();
@@ -651,7 +651,7 @@ export async function deleteContractAction(
       entityId: contract.id,
       entityLabel: contract.contractNo,
       description: `${
-        currentUser?.name ?? currentUser?.email ?? "Unknown user"
+        currentUser.name ?? currentUser.email
       } deleted contract ${contract.contractNo}`,
       href: null,
       actor: currentUser,

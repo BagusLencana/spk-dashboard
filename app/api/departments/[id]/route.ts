@@ -4,12 +4,30 @@ import {
   updateDepartment,
   deleteDepartment,
 } from "@/lib/services/department-service";
+import { getCurrentUser } from "@/lib/auth";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
+async function authorizeAdmin() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+
+  if (user.role !== "ADMIN" && user.role !== "SUPERADMIN") {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+  }
+
+  return null;
+}
+
 export async function GET(_: Request, { params }: Props) {
+  const authError = await authorizeAdmin();
+  if (authError) return authError;
+
   try {
     const { id } = await params;
     const department = await getDepartmentById(id);
@@ -32,6 +50,9 @@ export async function GET(_: Request, { params }: Props) {
 }
 
 export async function PATCH(req: Request, { params }: Props) {
+  const authError = await authorizeAdmin();
+  if (authError) return authError;
+
   try {
     const { id } = await params;
     const body = await req.json();
@@ -55,6 +76,9 @@ export async function PATCH(req: Request, { params }: Props) {
 }
 
 export async function DELETE(_: Request, { params }: Props) {
+  const authError = await authorizeAdmin();
+  if (authError) return authError;
+
   try {
     const { id } = await params;
     await deleteDepartment(id);

@@ -41,4 +41,14 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   }
 }
 
+export async function requireCurrentUser(): Promise<SessionUser> {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    throw new Error("Unauthorized. Please login first.");
+  }
+
+  return user;
+}
+
 export const sessionCookieName = SESSION_COOKIE_NAME;

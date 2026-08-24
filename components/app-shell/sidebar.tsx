@@ -8,8 +8,11 @@ import {
 } from "lucide-react";
 import { SidebarLink } from "@/components/app-shell/sidebar-link";
 import { SidebarDashboardMenu } from "@/components/app-shell/sidebar-dashboard-menu";
+import type { SessionUser } from "@/lib/auth";
 
-export async function Sidebar() {
+export function Sidebar({ user }: { user: SessionUser }) {
+  const isAdmin = user.role === "ADMIN" || user.role === "SUPERADMIN";
+
   return (
     <aside className="hidden w-72 shrink-0 border-r bg-background md:flex md:min-h-screen md:flex-col">
       <div className="flex h-16 items-center border-b-4 px-6">
@@ -33,17 +36,24 @@ export async function Sidebar() {
         <div className="space-y-1">
           <SidebarDashboardMenu />
 
-          <SidebarLink href="/database" icon={<Database className="h-4 w-4" />}>
-            Database
-          </SidebarLink>
+          {isAdmin ? (
+            <>
+              <SidebarLink
+                href="/database"
+                icon={<Database className="h-4 w-4" />}
+              >
+                Database
+              </SidebarLink>
 
-          <SidebarLink href="/users" icon={<Users className="h-4 w-4" />}>
-            Users
-          </SidebarLink>
+              <SidebarLink href="/users" icon={<Users className="h-4 w-4" />}>
+                Users
+              </SidebarLink>
 
-          <SidebarLink href="/logs" icon={<History className="h-4 w-4" />}>
-            Logs
-          </SidebarLink>
+              <SidebarLink href="/logs" icon={<History className="h-4 w-4" />}>
+                Logs
+              </SidebarLink>
+            </>
+          ) : null}
 
           <SidebarLink
             href="/settings"
